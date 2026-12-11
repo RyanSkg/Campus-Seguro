@@ -55,7 +55,6 @@ jobs:
         run: |
           mkdir -p banco
           dotnet ef migrations script --idempotent --project "$PROJETO" --configuration Release --no-build --output banco/script-banco.sql
-          echo "=====SCRIPT====="; base64 -w0 banco/script-banco.sql; echo; echo "=====FIM SCRIPT====="
 
       - name: Publicar
         run: dotnet publish "$PROJETO" --configuration Release --no-build --output publicacao
