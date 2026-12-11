@@ -330,6 +330,68 @@ Validações customizadas (pasta `Validations`): `[TipoDeOcorrencia]`, `[Categor
 | Swagger | `/swagger` → **Authorize** com `admin@campusseguro.com` / `Admin123` | teste manual de cada endpoint (o campo `X-Chave-Dispositivo` aparece nas rotas do ESP32) |
 | Hardware | ESP32 ligado ao painel | botões, LEDs, sinal de vida e ponto online/offline |
 
+Resultado do teste de fumaça em homologação:
+
+```
+Disponibilidade
+  ok     GET /health (API e banco no ar)                                    200
+  ok     GET / (tela de login do front-end)                                 200
+  ok     GET /painel.html (painel da equipe)                                200
+  ok     GET /ocorrencias.html (tela de ocorrências)                       200
+  ok     GET /pontos.html (tela de pontos de apoio)                         200
+  ok     GET /swagger/v1/swagger.json (documentação)                      200
+Autenticação e autorização
+  ok     GET /api/ocorrencias sem token                                     401
+  ok     POST /api/auth/token com senha errada                              401
+  ok     Login do Administrador e do Operador (tokens JWT gerados)
+Consultas
+  ok     GET /api/painel (Operador)                                         200
+  ok     GET /api/pontos (Operador)                                         200
+  ok     Chave do dispositivo escondida para o Operador                     null
+  ok     GET /api/pontos (Administrador)                                    200
+  ok     Chave do dispositivo visível para o Administrador                 sim
+  ok     GET /api/ocorrencias (Operador)                                    200
+  ok     GET /api/ocorrencias com filtros                                   200
+  ok     GET /api/ocorrencias/999999 (não existe)                          404
+Pontos de apoio (CRUD)
+  ok     POST /api/pontos como Operador (sem permissão)                    403
+  ok     POST /api/pontos com dados inválidos                              400
+  ok     POST /api/pontos válido                                           201
+  ok     POST /api/pontos com código repetido                              409
+  ok     PUT /api/pontos/3 (desativa o ponto)                               200
+  ok     Evento de um ponto desativado                                      409
+  ok     DELETE /api/pontos/3 (sem ocorrências)                            204
+  ok     DELETE /api/pontos/3 de novo (já excluído)                       404
+ESP32 (chave do dispositivo)
+  ok     Sinal sem chave                                                    401
+  ok     Sinal com chave inválida                                          401
+  ok     Sinal de vida do ponto                                             200
+  ok     Ponto aparece online depois do sinal                               true
+  ok     Evento com tipo inválido                                          400
+  ok     Denúncia sem categoria (usa a categoria padrão do ponto)         201
+  ok     Categoria preenchida com a padrão do ponto                        sim
+  ok     Emergência enviada pelo ESP32                                     201
+  ok     Emergência fica sem categoria e prioritária                      null-true
+Atendimento das ocorrências
+  ok     Emergência com categoria pelo painel (regra de negócio)          400
+  ok     Orientação sem categoria pelo painel (regra de negócio)         400
+  ok     Ocorrência em ponto que não existe                               404
+  ok     POST /api/ocorrencias válida (Operador)                           201
+  ok     DELETE de ocorrência ainda aberta                                 409
+  ok     PUT status EM_ATENDIMENTO                                          200
+  ok     Responsável registrado                                            Equipe de Atendimento
+  ok     PUT voltando para ABERTA (não permitido)                          409
+  ok     PUT RESOLVIDA sem observação                                     400
+  ok     PUT RESOLVIDA com observação                                     200
+  ok     Status gravado no banco                                            RESOLVIDA
+  ok     PUT em ocorrência já resolvida                                   409
+  ok     DELETE como Operador (sem permissão)                              403
+  ok     DELETE de ocorrência resolvida (Administrador)                    204
+  ok     DELETE de novo (já excluída)                                     404
+  ok     DELETE de ponto com ocorrências                                   409
+Resultado: 50 de 50 testes passaram.
+```
+
 ## Deploy e CI/CD
 
 O arquivo [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) faz, a cada push:

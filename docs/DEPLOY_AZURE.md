@@ -131,7 +131,7 @@ As páginas da pasta `frontend` vão junto no pacote, então a painel web fica d
 | Painel web | `https://campus-seguro-SEUNOME.azurewebsites.net` | tela de login; entrar com `admin@campusseguro.com` / `Admin123` |
 | Swagger | `https://campus-seguro-SEUNOME.azurewebsites.net/swagger` | documentação; **Authorize** com o mesmo usuário e testar os endpoints |
 | Postman | importe `docs/postman/CampusSeguro.postman_collection.json`, mude `baseUrl` para o endereço da Azure e rode a coleção | todos os testes verdes |
-| Teste de fumaça | `bash testes/teste-de-fumaca.sh https://campus-seguro-SEUNOME.azurewebsites.net` (no Git Bash; acrescente `leitura` no final para não criar dados de teste) | `Resultado: N de N testes passaram.` |
+| Teste de fumaça | `bash testes/teste-de-fumaca.sh https://campus-seguro-SEUNOME.azurewebsites.net` (no Git Bash; acrescente `leitura` no final para não criar dados de teste) | `Resultado: 50 de 50 testes passaram.` (ou 17 de 17 no modo `leitura`) |
 | Ponto ESP32 | no firmware, `SERVIDOR = "https://campus-seguro-SEUNOME.azurewebsites.net"` e a chave do ponto | Monitor Serial com `TESTE: API OK, ponto reconhecido`; ponto **Online** no painel e ocorrência aparecendo ao apertar um botão |
 
 > A primeira requisição depois de um tempo parado pode demorar alguns segundos: o plano F1 e o banco gratuito "dormem" quando ninguém usa. Antes de apresentar, abra o `/health` uma vez para acordar a aplicação.
