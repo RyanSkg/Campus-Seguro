@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ocorrências - Campus Seguro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilo.css" rel="stylesheet">
+</head>
+<body>
+    <!-- A navbar é montada pelo JavaScript (api.js). -->
+    <div id="navbar"></div>
+
+    <main class="container py-4">
+        <!-- Título e botão de registrar ocorrência pelo painel. -->
+        <div class="cabecalho-pagina d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-0">Ocorrências</h1>
+                <p class="text-muted small mb-0" id="contador">Carregando...</p>
+            </div>
+            <button class="btn btn-primary" id="botao-novo"><i class="bi bi-plus-lg"></i> Registrar ocorrência</button>
+        </div>
+
+        <!-- Lugar onde aparecem as mensagens de erro ou sucesso. -->
+        <div id="alerta"></div>
+
+        <!-- Filtros da listagem. -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-12 col-md-4">
+                        <select class="form-select" id="filtro-status" aria-label="Filtrar por status">
+                            <option value="">Todos os status</option>
+                            <option value="ABERTA">Aberta</option>
+                            <option value="EM_ATENDIMENTO">Em atendimento</option>
+                            <option value="RESOLVIDA">Resolvida</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select class="form-select" id="filtro-tipo" aria-label="Filtrar por tipo">
+                            <option value="">Todos os tipos</option>
+                            <option value="ORIENTACAO">Orientação</option>
+                            <option value="DENUNCIA_SIMULADA">Denúncia simulada</option>
+                            <option value="EMERGENCIA_SIMULADA">Emergência simulada</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select class="form-select" id="filtro-ponto" aria-label="Filtrar por ponto">
+                            <option value="">Todos os pontos</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela com a listagem dinâmica. -->
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tipo</th>
+                            <th class="d-none d-md-table-cell">Categoria</th>
+                            <th>Ponto</th>
+                            <th>Status</th>
+                            <th class="d-none d-lg-table-cell">Responsável</th>
+                            <th class="d-none d-lg-table-cell">Recebida em</th>
+                            <th class="d-none d-xl-table-cell">Origem</th>
+                            <th class="coluna-acoes text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-ocorrencias"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal com o formulário de registro pelo painel. -->
+    <div class="modal fade" id="modal-registro" tabindex="-1" aria-labelledby="titulo-registro" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
+            <form class="modal-content" id="form-registro" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="titulo-registro">Registrar ocorrência</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alerta-registro"></div>
+                    <p class="small text-muted">Use para registrar um atendimento presencial. Não informe nomes, documentos ou dados que identifiquem pessoas.</p>
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            <label for="registro-ponto" class="form-label">Ponto de apoio *</label>
+                            <select class="form-select" id="registro-ponto" required></select>
+                            <div class="invalid-feedback">Escolha o ponto de apoio.</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label for="registro-tipo" class="form-label">Tipo *</label>
+                            <select class="form-select" id="registro-tipo" required>
+                                <option value="ORIENTACAO">Orientação</option>
+                                <option value="DENUNCIA_SIMULADA">Denúncia simulada</option>
+                                <option value="EMERGENCIA_SIMULADA">Emergência simulada</option>
+                            </select>
+                        </div>
+                        <div class="col-12" id="grupo-categoria">
+                            <label for="registro-categoria" class="form-label">Categoria *</label>
+                            <select class="form-select" id="registro-categoria" required>
+                                <option value="RACISMO">Racismo</option>
+                                <option value="MACHISMO">Machismo</option>
+                                <option value="ASSEDIO">Assédio</option>
+                                <option value="DISCRIMINACAO">Discriminação</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="registro-observacao" class="form-label">Observação</label>
+                            <textarea class="form-control" id="registro-observacao" rows="3" maxlength="500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="botao-registrar">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal do atendimento (troca de status e observação). -->
+    <div class="modal fade" id="modal-atendimento" tabindex="-1" aria-labelledby="titulo-atendimento" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+            <form class="modal-content" id="form-atendimento" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="titulo-atendimento">Atendimento</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alerta-atendimento"></div>
+                    <input type="hidden" id="atendimento-id">
+                    <div class="mb-3">
+                        <label for="atendimento-status" class="form-label">Status *</label>
+                        <select class="form-select" id="atendimento-status" required></select>
+                        <div class="form-text">O atendimento só anda para frente: Aberta → Em atendimento → Resolvida.</div>
+                    </div>
+                    <div>
+                        <label for="atendimento-observacao" class="form-label">Observação</label>
+                        <textarea class="form-control" id="atendimento-observacao" rows="3" maxlength="500"></textarea>
+                        <div class="form-text">Obrigatória para resolver: descreva o encaminhamento dado, sem dados pessoais.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="botao-atender">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmação da exclusão. -->
+    <div class="modal fade" id="modal-excluir" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5">Excluir ocorrência</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    Tem certeza que deseja excluir a ocorrência <strong id="nome-excluir"></strong>? Só é possível excluir ocorrências resolvidas.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="botao-confirmar-exclusao">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ocorrencias.js"></script>
+</body>
+</html>

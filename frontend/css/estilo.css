@@ -1,0 +1,110 @@
+/* Aumenta o tamanho base da página: como o Bootstrap mede quase tudo em "rem",
+   textos, botões, campos e espaçamentos crescem juntos (16px -> 18px). */
+html {
+    font-size: 112.5%;
+}
+
+/* Em telas grandes (monitores Full HD ou maiores), aumenta mais um pouco (19px). */
+@media (min-width: 1600px) {
+    html {
+        font-size: 118.75%;
+    }
+}
+
+/* Fundo cinza claro em todas as páginas. */
+body {
+    background-color: #f4f6f9;
+    min-height: 100vh;
+}
+
+/* Deixa o conteúdo usar mais da largura da tela em monitores grandes. */
+@media (min-width: 1200px) {
+    .container {
+        max-width: 92%;
+    }
+}
+
+/* Tela de login centralizada. */
+.tela-login {
+    min-height: 100vh;
+}
+
+/* Largura do cartão de login. */
+.cartao-login {
+    max-width: 30rem;
+}
+
+/* Cartões com cantos mais arredondados. */
+.card {
+    border: none;
+    border-radius: 0.75rem;
+}
+
+/* Linhas da tabela mais altas, com mais espaço em volta do texto. */
+.table > :not(caption) > * > * {
+    padding: 0.9rem 0.85rem;
+}
+
+/* Cabeçalho da tabela com fundo suave. */
+.table thead th {
+    background-color: #e9eef6;
+    white-space: nowrap;
+}
+
+/* Coluna de ações sem quebrar linha. */
+.coluna-acoes {
+    white-space: nowrap;
+    width: 1%;
+}
+
+/* Em celulares, volta ao tamanho normal (16px) para caber na tela. */
+@media (max-width: 575.98px) {
+    html {
+        font-size: 100%;
+    }
+
+    /* Os botões do topo ocupam a largura toda. */
+    .cabecalho-pagina .btn {
+        width: 100%;
+    }
+}
+
+/* Cor da barra do topo. */
+.barra-topo {
+    background-color: #1f3a5f;
+}
+
+/* Números grandes dos cartões do painel. */
+.numero-painel {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+/* Alerta de emergência piscando devagar, para chamar a atenção da equipe. */
+.alerta-emergencia {
+    animation: piscar 1.6s ease-in-out infinite;
+}
+
+@keyframes piscar {
+    50% {
+        opacity: 0.65;
+    }
+}
+
+/* Linha da tabela de uma emergência ainda não resolvida. */
+.linha-prioritaria > td {
+    background-color: #fdecee;
+}
+
+/* Barras de quantidade do painel. */
+.barra-quantidade {
+    height: 0.6rem;
+}
+
+/* Chave do dispositivo em fonte de código. */
+.chave-dispositivo {
+    font-family: Consolas, monospace;
+    font-size: 0.85em;
+    word-break: break-all;
+}

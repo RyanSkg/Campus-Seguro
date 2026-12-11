@@ -1,0 +1,191 @@
+// Campus Seguro - ponto de apoio ESP32 (protótipo acadêmico, dados fictícios)
+// 3 botões (orientação, denúncia simulada, emergência simulada) + 3 LEDs.
+// Envia as ocorrências para a API do Campus Seguro (Azure ou local) e um sinal de vida a cada 10 segundos.
+// O ponto se identifica pela chave gerada no cadastro (tela "Pontos de apoio"), enviada no cabeçalho X-Chave-Dispositivo.
+// A rede roda em uma tarefa separada, para não travar a leitura dos botões.
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+
+// ====== CONFIGURE AQUI ======
+const char* WIFI_SSID = "NOME_DA_REDE";   // rede 2,4 GHz
+const char* WIFI_PASS = "SENHA_DA_REDE";
+const bool  NO_WOKWI  = false;            // true = simulador Wokwi | false = ESP32 físico
+
+// Endereço da API, sem barra no final:
+//  - publicada: "https://campus-seguro-SEUNOME.azurewebsites.net"
+//  - local:     "http://IP_DO_COMPUTADOR:5080" (rode a API com: dotnet run --urls http://0.0.0.0:5080)
+const char* SERVIDOR = "https://campus-seguro-SEUNOME.azurewebsites.net";
+
+// Código e chave do ponto (copie da tela "Pontos de apoio", logado como Administrador)
+const char* PONTO_ID          = "PONTO-01";
+const char* CHAVE_DISPOSITIVO = "chave-ponto-01-troque-esta-chave";
+
+// Categoria enviada na orientação e na denúncia ("" = usar a categoria padrão do ponto, definida no painel)
+const char* CATEGORIA = "";               // "", RACISMO, MACHISMO, ASSEDIO ou DISCRIMINACAO
+// ============================
+
+// Botões: um lado no GPIO, o outro no GND (usam o resistor interno INPUT_PULLUP)
+const int BTN_ORIENTACAO = 17;   // TX2
+const int BTN_DENUNCIA   = 19;   // D19
+const int BTN_EMERGENCIA = 18;   // D18  (não use o GPIO 1/TX0: é o pino do Monitor Serial)
+
+// LEDs (cada um com resistor de 220 ohms)
+const int LED_VERDE    = 5;      // D5   orientação
+const int LED_AMARELO  = 21;     // D21  denúncia simulada
+const int LED_VERMELHO = 22;     // D22  emergência simulada
+
+const unsigned long INTERVALO_SINAL = 10000;   // sinal de vida a cada 10 s (a API marca offline depois de 30 s)
+
+const char* TIPOS[4] = {"NENHUM", "ORIENTACAO", "DENUNCIA_SIMULADA", "EMERGENCIA_SIMULADA"};
+
+int botaoAtual = 0;
+QueueHandle_t filaEventos;
+volatile bool falhaEnvio = false;
+
+int lerBotao() {
+  if (digitalRead(BTN_ORIENTACAO) == LOW) return 1;
+  if (digitalRead(BTN_DENUNCIA)   == LOW) return 2;
+  if (digitalRead(BTN_EMERGENCIA) == LOW) return 3;
+  return 0;
+}
+
+void acenderLed(int botao) {
+  digitalWrite(LED_VERDE,    botao == 1 ? HIGH : LOW);
+  digitalWrite(LED_AMARELO,  botao == 2 ? HIGH : LOW);
+  digitalWrite(LED_VERMELHO, botao == 3 ? HIGH : LOW);
+}
+
+void piscarTodos(int vezes) {
+  for (int i = 0; i < vezes; i++) {
+    digitalWrite(LED_VERDE, HIGH); digitalWrite(LED_AMARELO, HIGH); digitalWrite(LED_VERMELHO, HIGH);
+    delay(200);
+    digitalWrite(LED_VERDE, LOW); digitalWrite(LED_AMARELO, LOW); digitalWrite(LED_VERMELHO, LOW);
+    delay(200);
+  }
+}
+
+void conectarWifi() {
+  Serial.print("Conectando ao Wi-Fi");
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
+  if (NO_WOKWI) WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
+  else          WiFi.begin(WIFI_SSID, WIFI_PASS);
+  unsigned long ini = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - ini < 15000) { delay(300); Serial.print("."); }
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println(" conectado!");
+    Serial.printf("Rede: %s | IP do ESP32: %s | sinal: %d dBm\n", WIFI_SSID, WiFi.localIP().toString().c_str(), WiFi.RSSI());
+  } else {
+    Serial.printf(" falhou (status %d). Confira nome, senha e se a rede e 2,4 GHz.\n", (int)WiFi.status());
+  }
+}
+
+// Faz um POST na API com a chave do ponto. Devolve o código HTTP (negativo = erro de conexão).
+int enviar(const char* rota, const String& corpo) {
+  if (WiFi.status() != WL_CONNECTED) return -1;
+
+  String url = String(SERVIDOR) + rota;
+  bool https = url.startsWith("https://");
+
+  // HTTPS (Azure): conexão criptografada sem conferir o certificado, suficiente para o protótipo.
+  WiFiClientSecure clienteSeguro;
+  clienteSeguro.setInsecure();
+  WiFiClient clienteSimples;
+
+  HTTPClient http;
+  http.setConnectTimeout(8000);
+  http.setTimeout(15000);   // o plano gratuito da Azure pode levar alguns segundos para acordar
+  bool iniciou = https ? http.begin(clienteSeguro, url) : http.begin(clienteSimples, url);
+  if (!iniciou) { Serial.println("URL invalida"); return -1; }
+
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-Chave-Dispositivo", CHAVE_DISPOSITIVO);
+  int code = http.POST(corpo);
+
+  if (code < 0) {
+    Serial.printf("POST %s -> %d (%s)\n", rota, code, http.errorToString(code).c_str());
+  } else {
+    Serial.printf("POST %s -> %d\n", rota, code);
+    if (code >= 400) Serial.println(http.getString());   // mostra a mensagem de erro da API
+  }
+  http.end();
+  return code;
+}
+
+bool enviarEvento(int botao) {
+  String corpo = String("{\"ponto\":\"") + PONTO_ID + "\",\"tipo\":\"" + TIPOS[botao] + "\"";
+  if (botao != 3 && strlen(CATEGORIA) > 0) corpo += String(",\"categoria\":\"") + CATEGORIA + "\"";   // emergência não tem categoria
+  corpo += "}";
+  for (int tentativa = 1; tentativa <= 3; tentativa++) {
+    int code = enviar("/api/dispositivos/eventos", corpo);
+    if (code >= 200 && code < 300) return true;
+    if (code >= 400 && code < 500) return false;   // chave errada, ponto desativado...: repetir não resolve
+    Serial.printf("Tentativa %d falhou\n", tentativa);
+    delay(1000 * tentativa);
+  }
+  return false;
+}
+
+// Tarefa de rede: mantém o Wi-Fi, envia as ocorrências da fila e o sinal de vida
+void tarefaRede(void* param) {
+  unsigned long ultimoSinal = 0;
+  bool primeiroSinal = true;
+  for (;;) {
+    if (WiFi.status() != WL_CONNECTED) { conectarWifi(); continue; }
+
+    int botao;
+    if (xQueueReceive(filaEventos, &botao, pdMS_TO_TICKS(100)) == pdTRUE) {
+      if (!enviarEvento(botao)) {
+        Serial.println("FALHA ao enviar a ocorrencia");
+        falhaEnvio = true;
+      }
+    }
+
+    if (primeiroSinal || millis() - ultimoSinal > INTERVALO_SINAL) {
+      ultimoSinal = millis();
+      int code = enviar("/api/dispositivos/sinal", "{}");
+      if (primeiroSinal) {
+        if (code == 200)      Serial.println("TESTE: API OK, ponto reconhecido");
+        else if (code == 401) Serial.println("TESTE: chave do dispositivo invalida (confira CHAVE_DISPOSITIVO)");
+        else                  Serial.println("TESTE: API nao respondeu (confira SERVIDOR e a internet)");
+      }
+      primeiroSinal = false;
+    }
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BTN_ORIENTACAO, INPUT_PULLUP);
+  pinMode(BTN_DENUNCIA, INPUT_PULLUP);
+  pinMode(BTN_EMERGENCIA, INPUT_PULLUP);
+  pinMode(LED_VERDE, OUTPUT); pinMode(LED_AMARELO, OUTPUT); pinMode(LED_VERMELHO, OUTPUT);
+  piscarTodos(1);                         // teste de LEDs na partida
+  Serial.printf("%s iniciado. API: %s\n", PONTO_ID, SERVIDOR);
+  filaEventos = xQueueCreate(8, sizeof(int));
+  conectarWifi();
+  xTaskCreate(tarefaRede, "rede", 12288, NULL, 1, NULL);   // pilha maior por causa do HTTPS
+}
+
+void loop() {
+  if (falhaEnvio) {                       // sinaliza falha de envio no próprio ponto
+    falhaEnvio = false;
+    piscarTodos(3);
+    acenderLed(botaoAtual);
+  }
+
+  int lido = lerBotao();
+  if (lido != botaoAtual) {
+    delay(30);                            // antirruído (debounce)
+    if (lerBotao() == lido) {
+      botaoAtual = lido;
+      if (botaoAtual != 0) {
+        acenderLed(botaoAtual);           // o LED fica aceso até o próximo acionamento
+        Serial.printf("Ocorrencia: %s | %s\n", PONTO_ID, TIPOS[botaoAtual]);
+        xQueueSend(filaEventos, &botaoAtual, 0);
+      }
+    }
+  }
+  delay(10);
+}
