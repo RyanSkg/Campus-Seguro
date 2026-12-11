@@ -1,0 +1,60 @@
+<!-- Define que este arquivo é um projeto web do .NET (ASP.NET Core). -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Agrupa configurações principais do projeto. -->
+  <PropertyGroup>
+    <!-- Define a versão do .NET usada para compilar o projeto. -->
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Desativa imports automáticos para deixar claro quais using aparecem nos arquivos. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <!-- Ativa avisos e checagens relacionadas a valores nulos. -->
+    <Nullable>enable</Nullable>
+
+    <!-- Gera o arquivo XML com os comentários /// dos controllers, usado pelo Swagger. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Desliga o aviso de "falta comentário XML", porque só os endpoints usam esse tipo de comentário. -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Agrupa os pacotes NuGet que o projeto usa. -->
+  <ItemGroup>
+    <!-- Autenticação com token JWT. -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+
+    <!-- Entity Framework Core com o provedor do SQL Server. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+
+    <!-- Ferramentas de design do EF Core, necessárias para criar as migrations. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- Comandos Add-Migration e Update-Database do Console do Gerenciador de Pacotes do Visual Studio. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- Swagger: gera a documentação e a tela de testes dos endpoints. -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.0" />
+
+    <!-- Versão mais nova do Microsoft.OpenApi, a biblioteca que o Swagger usa para montar a documentação. -->
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
+
+    <!-- Health check que testa a conexão com o banco pelo EF Core (endpoint /health). -->
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.0" />
+
+    <!-- Força a versão corrigida da linha .NET 10 deste pacote (usado pelo SQL Server), que tinha vulnerabilidades até a 10.0.12. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+  <!-- Copia as páginas da pasta frontend para junto da API no build e no publish:
+       assim a API entrega a interface web no mesmo endereço, com um deploy só. -->
+  <ItemGroup>
+    <None Include="..\..\frontend\**\*" Link="frontend\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
