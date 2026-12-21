@@ -278,7 +278,6 @@ function montarNavbar(paginaAtiva) {
                         ${item('painel', 'Painel', 'bi-speedometer2')}
                         ${item('ocorrencias', 'Ocorrências', 'bi-list-check')}
                         ${item('pontos', 'Pontos de apoio', 'bi-geo-alt')}
-                        <li class="nav-item"><a class="nav-link" href="${SERVIDOR_API}/swagger" target="_blank"><i class="bi bi-braces"></i> Swagger</a></li>
                     </ul>
                     <div class="d-flex align-items-center gap-2 text-white">
                         <span class="small"><i class="bi bi-person-circle"></i> ${escaparHtml(usuario ? usuario.nome : '')}</span>
