@@ -12,6 +12,7 @@ A aplicação é implantada na nuvem na **MonsterASP.NET** (site ASP.NET Core + 
 |---|---|
 | **README** (este arquivo) | Documentação técnica: tecnologias, arquitetura, ambientes, execução e endpoints |
 | [Documentação funcional](docs/DOCUMENTACAO_FUNCIONAL.md) | Objetivo, perfis, regras de negócio e funcionalidades |
+| [Documentação da implantação (PDF)](docs/Campus-Seguro-Implantacao-e-Documentacao.pdf) | Documento completo da entrega: preparação, implantação, validação online e documentação técnica e funcional, com evidências |
 | [Guia de implantação](docs/DEPLOY.md) | Passo a passo do banco na nuvem, das variáveis de ambiente e do deploy |
 | [Coleção do Postman](docs/postman/CampusSeguro.postman_collection.json) | Testes de todos os endpoints, local ou em produção |
 | [Script do banco](banco/script-banco.sql) | Criação das tabelas (gerado das migrations) |
