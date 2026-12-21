@@ -82,10 +82,10 @@ Troque `SEU-SITE` pelo endereço do seu site.
 | O quê | Como | Esperado |
 |---|---|---|
 | Saúde | abrir `https://SEU-SITE.runasp.net/health` | `"status": "Healthy"` e `"ambiente": "Production"` |
-| Painel web | abrir `https://SEU-SITE.runasp.net` e entrar com `admin@campusseguro.com` / `Admin123` | painel com os pontos `PONTO-01` e `PONTO-02` |
+| Painel web | abrir `https://SEU-SITE.runasp.net/login` e entrar com `admin@campusseguro.com` / `Admin123` | painel com os pontos `PONTO-01` e `PONTO-02` |
 | Swagger | abrir `https://SEU-SITE.runasp.net/swagger`, clicar em **Authorize** e testar os endpoints | respostas 200/201/204 e os erros 400/401/403/404/409 documentados |
 | Postman | importar `docs/postman/CampusSeguro.postman_collection.json`, mudar `baseUrl` e rodar a coleção (**Run collection**) | todos os testes passando |
-| Teste de fumaça | `bash testes/teste-de-fumaca.sh https://SEU-SITE.runasp.net` (no Git Bash; acrescente `leitura` no final para não criar dados de teste) | `Resultado: 50 de 50 testes passaram.` (ou 17 de 17 no modo `leitura`) |
+| Teste de fumaça | `bash testes/teste-de-fumaca.sh https://SEU-SITE.runasp.net` (no Git Bash; acrescente `leitura` no final para não criar dados de teste) | `Resultado: 52 de 52 testes passaram.` (ou 19 de 19 no modo `leitura`) |
 | Ponto ESP32 | no firmware, `SERVIDOR = "https://SEU-SITE.runasp.net"` e a chave do ponto | Monitor Serial com `TESTE: API OK, ponto reconhecido`; ponto **Online** no painel e ocorrência aparecendo ao apertar um botão |
 
 Depois de validar, troque a senha dos usuários de demonstração se o endereço for divulgado.

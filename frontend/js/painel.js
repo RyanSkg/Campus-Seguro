@@ -103,7 +103,7 @@ function desenharPontos(pontos, online, ativos) {
 
     // Se não houver pontos, convida a cadastrar.
     if (pontos.length === 0) {
-        lista.innerHTML = '<a class="ponto" href="pontos.html">Nenhum ponto cadastrado. Cadastre o primeiro em Pontos de apoio.</a>';
+        lista.innerHTML = '<a class="ponto" href="/pontos">Nenhum ponto cadastrado. Cadastre o primeiro em Pontos de apoio.</a>';
         return;
     }
 
@@ -118,7 +118,7 @@ function desenharPontos(pontos, online, ativos) {
         }
 
         return `
-            <a class="ponto" href="ocorrencias.html?pontoId=${p.id}" title="Ver as ocorrências do ${escaparHtml(p.codigo)}">
+            <a class="ponto" href="/ocorrencias?pontoId=${p.id}" title="Ver as ocorrências do ${escaparHtml(p.codigo)}">
                 <span class="${luz}" aria-hidden="true"></span>
                 <span>
                     <span class="codigo d-block">${escaparHtml(p.codigo)}</span>
@@ -156,7 +156,7 @@ function desenharFila(ocorrencias) {
 
         // Botão de atender só para as que ainda não foram resolvidas.
         const botao = o.status !== 'RESOLVIDA'
-            ? `<a class="btn btn-sm btn-outline-primary" href="ocorrencias.html?atender=${o.id}">Atender</a>`
+            ? `<a class="btn btn-sm btn-outline-primary" href="/ocorrencias?atender=${o.id}">Atender</a>`
             : '';
 
         return `

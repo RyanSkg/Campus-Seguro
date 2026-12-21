@@ -21,7 +21,8 @@ A aplicação é implantada na nuvem na **MonsterASP.NET** (site ASP.NET Core + 
 
 | O quê | Endereço |
 |---|---|
-| Painel web | https://campusseguro.runasp.net |
+| Página inicial | https://campusseguro.runasp.net |
+| Painel da equipe | https://campusseguro.runasp.net/painel (entrar em /login) |
 | Swagger | https://campusseguro.runasp.net/swagger |
 | Saúde da API e do banco | https://campusseguro.runasp.net/health |
 
@@ -70,7 +71,7 @@ Campus-Seguro/
 │       ├── Exceptions/      exceções próprias do sistema
 │       ├── Middlewares/     tratamento de erros centralizado
 │       └── Validations/     validações customizadas
-├── frontend/                painel web (login, painel, ocorrências e pontos de apoio)
+├── frontend/                página inicial e painel web (login, painel, ocorrências e pontos de apoio)
 ├── esp32/                   firmware do ponto de apoio
 ├── banco/                   script SQL do banco
 ├── testes/                  teste de fumaça (roda local, no pipeline e contra o site publicado)
@@ -154,13 +155,13 @@ A string de conexão e a chave do JWT **não ficam no código** em homologação
     dotnet run
     ```
 
-3. A API sobe em http://localhost:5080 e abre o Swagger. O painel web fica em http://localhost:5080 (a própria API entrega as páginas).
+3. A API sobe em http://localhost:5080 e abre o Swagger. A página inicial fica em http://localhost:5080 e o painel em http://localhost:5080/painel (a própria API entrega as páginas, com endereços limpos: `/login`, `/painel`, `/ocorrencias` e `/pontos`).
 
 Na primeira execução, a API aplica as migrations sozinha (cria o banco `CampusSeguroDb`) e cadastra os dados iniciais: os dois usuários e os pontos `PONTO-01` e `PONTO-02`.
 
 Para aplicar as migrations na mão: `dotnet ef database update` (ou `Update-Database` no Console do Gerenciador de Pacotes).
 
-Para desenvolver só o front-end com recarga automática, abra a pasta `frontend` no VS Code com o **Live Server** (porta 5500): as páginas detectam isso e chamam a API em http://localhost:5080, que libera essa origem no CORS.
+Rodando pelo Visual Studio, a API entrega as páginas direto da pasta `frontend` do repositório: depois de editar um HTML, CSS ou JavaScript, basta recarregar o navegador.
 
 ### Ponto de apoio (ESP32)
 

@@ -1,6 +1,6 @@
 // Se o usuário já estiver logado, vai direto para o painel.
 if (obterToken()) {
-    window.location.href = 'painel.html';
+    window.location.href = '/painel';
 }
 
 // Pega o formulário de login.
@@ -33,7 +33,7 @@ formLogin.addEventListener('submit', async (evento) => {
         salvarSessao(dados);
 
         // Vai para o painel.
-        window.location.href = 'painel.html';
+        window.location.href = '/painel';
     } catch (erro) {
         // Mostra a mensagem que veio da API (ex.: "E-mail ou senha inválidos.").
         mostrarAlerta('alerta', 'danger', erro.message, erro.erros);

@@ -536,3 +536,174 @@ h1, h2, h3, .h3 {
         width: 100%;
     }
 }
+
+/* ---------- Página inicial ---------- */
+
+.inicio-abertura {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+    padding: 4.5rem 0 3.5rem;
+}
+
+.inicio-titulo {
+    font-family: var(--cs-fonte-placa);
+    font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+    margin-bottom: 1.25rem;
+}
+
+.inicio-lead {
+    font-size: 1.1rem;
+    color: var(--cs-tinta-suave);
+    max-width: 38rem;
+    margin-bottom: 1.75rem;
+}
+
+/* Desenho do ponto de apoio: uma caixa com os três botões, como o aparelho de verdade. */
+.ponto-fisico {
+    margin: 0;
+    padding: 1.25rem;
+    background: var(--cs-painel);
+    border: 1px solid var(--cs-linha-forte);
+    border-radius: 1.5rem;
+    backdrop-filter: blur(12px);
+}
+
+.ponto-fisico-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.25rem 1rem;
+    color: var(--cs-tinta-suave);
+    font-size: 0.9rem;
+}
+
+.ponto-fisico-topo .bi {
+    color: var(--cs-acao);
+}
+
+.botao-fisico {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0.5rem;
+    border-top: 1px solid var(--cs-linha);
+}
+
+.botao-fisico strong {
+    display: block;
+    font-weight: 500;
+}
+
+.botao-fisico span:not(.botao-redondo) {
+    font-size: 0.88rem;
+    color: var(--cs-tinta-suave);
+}
+
+/* Botão redondo com relevo, lembrando o botão físico do ponto. */
+.botao-redondo {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    box-shadow:
+        inset 0 -4px 0 oklch(0 0 0 / 0.25),
+        inset 0 2px 0 oklch(1 0 0 / 0.25),
+        0 0 0 5px oklch(0.95 0.02 221 / 0.08);
+}
+
+.inicio-secao {
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--cs-linha);
+}
+
+/* Passos do atendimento, numerados porque acontecem nessa ordem. */
+.passos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    list-style: none;
+    counter-reset: passo;
+    margin: 0;
+    padding: 0;
+}
+
+.passos li {
+    counter-increment: passo;
+}
+
+.passos li::before {
+    content: counter(passo);
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin-bottom: 0.85rem;
+    border: 1px solid var(--cs-linha-forte);
+    border-radius: 50%;
+    font-family: var(--cs-fonte-placa);
+    color: var(--cs-acao);
+}
+
+.passos strong {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.35rem;
+}
+
+.passos span {
+    color: var(--cs-tinta-suave);
+    font-size: 0.95rem;
+}
+
+.lista-categorias {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lista-categorias li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--cs-linha);
+    font-size: 1.05rem;
+}
+
+.lista-categorias .cliques {
+    min-width: 5.5rem;
+    font-size: 0.88rem;
+    color: var(--cs-amarelo);
+}
+
+.inicio-rodape {
+    margin: 0;
+    padding: 2rem 0 3rem;
+    color: var(--cs-tinta-suave);
+    font-size: 0.88rem;
+    border-top: 1px solid var(--cs-linha);
+}
+
+@media (max-width: 991.98px) {
+    .inicio-abertura {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding-top: 2.5rem;
+    }
+
+    .passos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .passos {
+        grid-template-columns: 1fr;
+    }
+}

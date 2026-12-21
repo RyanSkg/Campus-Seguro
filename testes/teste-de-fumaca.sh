@@ -73,13 +73,17 @@ if [ "$CODIGO" = "200" ]; then
     echo "         estado: $(jq -r '.status' "$CORPO"), ambiente: $(jq -r '.ambiente' "$CORPO")"
 fi
 requisicao GET /
-conferir "GET / (tela de login do front-end)" 200
+conferir "GET / (página inicial)" 200
+requisicao GET /login
+conferir "GET /login (tela de login)" 200
+requisicao GET /painel
+conferir "GET /painel (painel da equipe)" 200
+requisicao GET /ocorrencias
+conferir "GET /ocorrencias (tela de ocorrências)" 200
+requisicao GET /pontos
+conferir "GET /pontos (tela de pontos de apoio)" 200
 requisicao GET /painel.html
-conferir "GET /painel.html (painel da equipe)" 200
-requisicao GET /ocorrencias.html
-conferir "GET /ocorrencias.html (tela de ocorrências)" 200
-requisicao GET /pontos.html
-conferir "GET /pontos.html (tela de pontos de apoio)" 200
+conferir "GET /painel.html (redireciona para o endereço limpo)" 301
 requisicao GET /swagger/v1/swagger.json
 conferir "GET /swagger/v1/swagger.json (documentação)" 200
 

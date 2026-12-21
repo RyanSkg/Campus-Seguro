@@ -75,6 +75,14 @@ ABERTA ──► EM_ATENDIMENTO ──► RESOLVIDA
 
 ## 5. Funcionalidades principais
 
+### 5.0 Página inicial
+
+- Página pública (sem login) no endereço principal do site.
+- Explica o que é o Campus Seguro, mostra os três botões do ponto, o passo a passo do atendimento e as categorias pelo número de cliques.
+- Lembra que o sistema não substitui os serviços de emergência (190 e 192).
+- O botão **Entrar no painel** leva ao login; para quem já está logado, vira **Abrir o painel**.
+- As páginas usam endereços limpos: `/login`, `/painel`, `/ocorrencias` e `/pontos`.
+
 ### 5.1 Login
 
 - O usuário informa e-mail e senha.

@@ -62,7 +62,7 @@ function desenharTabela() {
             <td class="d-none d-lg-table-cell">${escaparHtml(rotulo(p.categoriaPadrao))}</td>
             <td>${seloOnline(p)}</td>
             <td class="d-none d-lg-table-cell">${formatarDataHora(p.ultimoSinal)}</td>
-            <td class="text-end d-none d-md-table-cell"><a href="ocorrencias.html?pontoId=${p.id}">${p.totalDeOcorrencias}</a></td>
+            <td class="text-end d-none d-md-table-cell"><a href="/ocorrencias?pontoId=${p.id}">${p.totalDeOcorrencias}</a></td>
             <td class="coluna-acoes text-end ${ehAdministrador() ? '' : 'd-none'}">
                 <button class="btn btn-sm btn-outline-primary" onclick="abrirEdicao(${p.id})" title="Editar"><i class="bi bi-pencil"></i></button>
                 <button class="btn btn-sm btn-outline-danger" onclick="abrirExclusao(${p.id})" title="Excluir"><i class="bi bi-trash"></i></button>

@@ -381,7 +381,49 @@ if (pastaFrontend != null)
     // Cria o leitor de arquivos da pasta do front-end.
     PhysicalFileProvider arquivosDoFrontend = new PhysicalFileProvider(pastaFrontend);
 
-    // Faz o endereço "/" abrir o index.html (tela de login).
+    // Endereços limpos: /painel abre o painel.html, e quem digitar /painel.html é levado para /painel.
+    app.Use(async (contexto, proximo) =>
+    {
+        // Pega o caminho pedido (ex.: "/painel").
+        string caminho = contexto.Request.Path.Value ?? "/";
+
+        // Verifica se o endereço termina em ".html".
+        if (caminho.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+        {
+            // Tira o ".html"; o "/index" vira só "/".
+            string semExtensao = caminho.Substring(0, caminho.Length - ".html".Length);
+            string destino = semExtensao.Equals("/index", StringComparison.OrdinalIgnoreCase) ? "/" : semExtensao;
+
+            // Redireciona para o endereço limpo, mantendo os filtros da URL (ex.: ?status=ABERTA).
+            contexto.Response.Redirect(destino + contexto.Request.QueryString, permanent: true);
+            return;
+        }
+
+        // Verifica se é um endereço sem extensão que não é da API, do Swagger ou do health check.
+        bool ehPagina = caminho != "/"
+            && !Path.HasExtension(caminho)
+            && !caminho.StartsWith("/api", StringComparison.OrdinalIgnoreCase)
+            && !caminho.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase)
+            && !caminho.StartsWith("/health", StringComparison.OrdinalIgnoreCase);
+
+        // Se for, e existir a página com esse nome, entrega o arquivo .html correspondente.
+        if (ehPagina)
+        {
+            // Monta o nome do arquivo (ex.: "/painel" -> "/painel.html").
+            string arquivo = caminho.TrimEnd('/') + ".html";
+
+            // Troca o caminho só se o arquivo existir; senão segue e dá 404 normalmente.
+            if (arquivosDoFrontend.GetFileInfo(arquivo).Exists)
+            {
+                contexto.Request.Path = arquivo;
+            }
+        }
+
+        // Continua para o próximo passo do pipeline.
+        await proximo();
+    });
+
+    // Faz o endereço "/" abrir o index.html (página inicial).
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = arquivosDoFrontend });
 
     // Entrega os arquivos HTML, CSS e JavaScript.

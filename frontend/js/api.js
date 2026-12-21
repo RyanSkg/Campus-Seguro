@@ -45,7 +45,7 @@ function sair() {
     localStorage.removeItem('usuario');
 
     // Volta para o login.
-    window.location.href = 'index.html';
+    window.location.href = '/login';
 }
 
 // Diz se o usuário logado é administrador.
@@ -62,7 +62,7 @@ function exigirLogin() {
     // Verifica se não existe token.
     if (!obterToken()) {
         // Redireciona para o login.
-        window.location.href = 'index.html';
+        window.location.href = '/login';
     }
 }
 
@@ -263,18 +263,19 @@ function montarNavbar(paginaAtiva) {
 
     // Monta um item do menu, marcando a página atual.
     const item = (pagina, rotuloDoItem, icone) =>
-        `<li class="nav-item"><a class="nav-link ${paginaAtiva === pagina ? 'active' : ''}" href="${pagina}.html"><i class="bi ${icone}"></i> ${rotuloDoItem}</a></li>`;
+        `<li class="nav-item"><a class="nav-link ${paginaAtiva === pagina ? 'active' : ''}" href="/${pagina}"><i class="bi ${icone}"></i> ${rotuloDoItem}</a></li>`;
 
     // Escreve a navbar.
     document.getElementById('navbar').innerHTML = `
         <nav class="navbar navbar-expand-md navbar-dark barra-topo shadow-sm">
             <div class="container">
-                <a class="navbar-brand fw-semibold" href="painel.html"><i class="bi bi-shield-check"></i> Campus Seguro</a>
+                <a class="navbar-brand fw-semibold" href="/"><i class="bi bi-shield-check"></i> Campus Seguro</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menu">
                     <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Início</a></li>
                         ${item('painel', 'Painel', 'bi-speedometer2')}
                         ${item('ocorrencias', 'Ocorrências', 'bi-list-check')}
                         ${item('pontos', 'Pontos de apoio', 'bi-geo-alt')}

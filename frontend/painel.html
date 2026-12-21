@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="css/estilo.css" rel="stylesheet">
+    <link href="/css/estilo.css" rel="stylesheet">
 </head>
 <body>
     <!-- A navbar é montada pelo JavaScript (api.js). -->
@@ -38,7 +38,7 @@
                 <strong id="texto-emergencia"></strong>
                 <div class="small">Atenda primeiro: a emergência é o pedido de ajuda prioritário.</div>
             </div>
-            <a href="ocorrencias.html?status=ABERTA&tipo=EMERGENCIA_SIMULADA" class="btn btn-light btn-sm fw-semibold">Ver emergências</a>
+            <a href="/ocorrencias?status=ABERTA&tipo=EMERGENCIA_SIMULADA" class="btn btn-light btn-sm fw-semibold">Ver emergências</a>
         </div>
 
         <!-- Situação de cada ponto de apoio. -->
@@ -56,7 +56,7 @@
                 <div class="bloco p-0 overflow-hidden">
                     <div class="d-flex justify-content-between align-items-baseline px-4 pt-3 pb-2">
                         <h2 class="titulo-bloco" id="titulo-fila">Últimas ocorrências</h2>
-                        <a href="ocorrencias.html" class="small">Ver todas</a>
+                        <a href="/ocorrencias" class="small">Ver todas</a>
                     </div>
                     <ul class="fila" id="fila-ocorrencias"></ul>
                 </div>
@@ -93,7 +93,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/painel.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/painel.js"></script>
 </body>
 </html>
