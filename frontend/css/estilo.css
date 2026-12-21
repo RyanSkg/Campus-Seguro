@@ -1,8 +1,5 @@
-/* ============================================================
-   Campus Seguro - identidade visual do painel
-   As cores dos tipos de ocorrência são as mesmas dos botões do ponto de apoio:
-   verde = orientação, amarelo = denúncia simulada, vermelho = emergência simulada.
-   ============================================================ */
+/* Estilos do Campus Seguro. As cores dos tipos de ocorrência são as mesmas dos botões do ponto:
+   verde = orientação, amarelo = denúncia simulada, vermelho = emergência simulada. */
 
 /* Paleta inspirada no HQ: fundo petróleo escuro, painéis translúcidos e destaque pêssego. */
 :root {
@@ -100,8 +97,6 @@ body {
     outline-offset: 2px;
 }
 
-/* ---------- Títulos ---------- */
-
 h1, h2, h3, .h3 {
     font-family: var(--cs-fonte-placa);
     font-weight: 500;
@@ -118,8 +113,6 @@ h1, h2, h3, .h3 {
     font-size: 1.15rem;
     margin: 0;
 }
-
-/* ---------- Barra do topo ---------- */
 
 .barra-topo {
     background: oklch(0.27 0.028 221 / 0.8);
@@ -144,8 +137,6 @@ h1, h2, h3, .h3 {
 .barra-topo .nav-link.active {
     background: oklch(0.33 0.033 221 / 0.6);
 }
-
-/* ---------- Superfícies ---------- */
 
 /* Blocos brancos com borda fina, sem sombra pesada. */
 .card,
@@ -205,8 +196,6 @@ h1, h2, h3, .h3 {
     padding: 1.25rem;
 }
 
-/* ---------- Tabelas (ocorrências e pontos) ---------- */
-
 .table > :not(caption) > * > * {
     padding: 0.85rem 0.8rem;
 }
@@ -244,8 +233,6 @@ h1, h2, h3, .h3 {
     color: #052e1c !important;
 }
 
-/* ---------- Login ---------- */
-
 .tela-login {
     min-height: 100vh;
 }
@@ -253,8 +240,6 @@ h1, h2, h3, .h3 {
 .cartao-login {
     max-width: 30rem;
 }
-
-/* ---------- Painel ---------- */
 
 /* Aviso de emergência: único elemento que se mexe sozinho na tela, para chamar a atenção. */
 .aviso-emergencia {
@@ -492,8 +477,6 @@ h1, h2, h3, .h3 {
     margin: 1.1rem 0;
 }
 
-/* ---------- Pontos de apoio ---------- */
-
 .chave-dispositivo {
     font-family: Consolas, monospace;
     font-size: 0.85em;
@@ -536,8 +519,6 @@ h1, h2, h3, .h3 {
         width: 100%;
     }
 }
-
-/* ---------- Página inicial ---------- */
 
 .inicio-abertura {
     display: grid;

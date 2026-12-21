@@ -66,10 +66,15 @@ function atualizarAvisoDeEmergencia(quantidade) {
 // Toca um bipe curto usando o próprio navegador (sem arquivo de áudio).
 function tocarBipe() {
     try {
+        // Cria o gerador de som do navegador.
         const audio = new AudioContext();
         const oscilador = audio.createOscillator();
+
+        // Define o tom do bipe (880 Hz) e liga na saída de som.
         oscilador.frequency.value = 880;
         oscilador.connect(audio.destination);
+
+        // Toca por 0,3 segundo.
         oscilador.start();
         oscilador.stop(audio.currentTime + 0.3);
     } catch {
@@ -87,9 +92,22 @@ function tempoDecorrido(data) {
     // Calcula a diferença em segundos.
     const segundos = Math.max(0, Math.round((Date.now() - new Date(data).getTime()) / 1000));
 
-    if (segundos < 60) return `há ${segundos} s`;
-    if (segundos < 3600) return `há ${Math.floor(segundos / 60)} min`;
-    if (segundos < 86400) return `há ${Math.floor(segundos / 3600)} h`;
+    // Menos de 1 minuto: mostra em segundos.
+    if (segundos < 60) {
+        return `há ${segundos} s`;
+    }
+
+    // Menos de 1 hora: mostra em minutos.
+    if (segundos < 3600) {
+        return `há ${Math.floor(segundos / 60)} min`;
+    }
+
+    // Menos de 1 dia: mostra em horas.
+    if (segundos < 86400) {
+        return `há ${Math.floor(segundos / 3600)} h`;
+    }
+
+    // Mais de 1 dia: mostra a data e a hora.
     return formatarDataHora(data);
 }
 
@@ -183,33 +201,58 @@ function desenharResumo(painel) {
     // Total usado para calcular as porcentagens.
     const total = painel.totalDeOcorrencias;
 
-    // Barra única dividida por tipo, nas cores dos botões.
-    document.getElementById('barra-tipos').innerHTML = Object.entries(painel.porTipo)
-        .filter(([, quantidade]) => quantidade > 0)
-        .map(([tipo, quantidade]) => `<span class="cor-${tipo}" style="width: ${(quantidade / total) * 100}%" title="${escaparHtml(rotulo(tipo))}: ${quantidade}"></span>`)
-        .join('');
+    // Monta a barra dividida por tipo (nas cores dos botões) e a legenda.
+    let barra = '';
+    let legenda = '';
+    for (const tipo in painel.porTipo) {
+        // Pega a quantidade do tipo.
+        const quantidade = painel.porTipo[tipo];
 
-    // Legenda dos tipos.
-    document.getElementById('lista-tipos').innerHTML = Object.entries(painel.porTipo).map(([tipo, quantidade]) => `
-        <div class="resumo-linha">
-            <span><span class="legenda-cor cor-${tipo}" aria-hidden="true"></span>${escaparHtml(rotulo(tipo))}</span>
-            <strong>${quantidade}</strong>
-        </div>`).join('');
+        // Só desenha um pedaço da barra se o tipo tiver ocorrências.
+        if (quantidade > 0) {
+            barra += `<span class="cor-${tipo}" style="width: ${(quantidade / total) * 100}%" title="${escaparHtml(rotulo(tipo))}: ${quantidade}"></span>`;
+        }
 
-    // Status com o mesmo marcador da fila.
-    document.getElementById('lista-status').innerHTML = Object.entries(painel.porStatus).map(([status, quantidade]) => `
-        <div class="resumo-linha">
-            <span class="status-texto status-${status}">${escaparHtml(rotulo(status))}</span>
-            <strong>${quantidade}</strong>
-        </div>`).join('');
+        // Escreve a linha da legenda.
+        legenda += `
+            <div class="resumo-linha">
+                <span><span class="legenda-cor cor-${tipo}" aria-hidden="true"></span>${escaparHtml(rotulo(tipo))}</span>
+                <strong>${quantidade}</strong>
+            </div>`;
+    }
+    document.getElementById('barra-tipos').innerHTML = barra;
+    document.getElementById('lista-tipos').innerHTML = legenda;
 
-    // Categorias com uma barra fina proporcional.
-    const maiorCategoria = Math.max(1, ...Object.values(painel.porCategoria));
-    document.getElementById('lista-categorias').innerHTML = Object.entries(painel.porCategoria).map(([categoria, quantidade]) => `
-        <div class="mb-2">
-            <div class="resumo-linha pb-1"><span>${escaparHtml(rotulo(categoria))}</span><strong>${quantidade}</strong></div>
-            <div class="barra-fina"><span style="width: ${(quantidade / maiorCategoria) * 100}%"></span></div>
-        </div>`).join('');
+    // Monta os status com o mesmo marcador da fila.
+    let linhasDeStatus = '';
+    for (const status in painel.porStatus) {
+        linhasDeStatus += `
+            <div class="resumo-linha">
+                <span class="status-texto status-${status}">${escaparHtml(rotulo(status))}</span>
+                <strong>${painel.porStatus[status]}</strong>
+            </div>`;
+    }
+    document.getElementById('lista-status').innerHTML = linhasDeStatus;
+
+    // Descobre a maior categoria, para a barra dela ocupar a largura toda.
+    let maiorCategoria = 1;
+    for (const categoria in painel.porCategoria) {
+        maiorCategoria = Math.max(maiorCategoria, painel.porCategoria[categoria]);
+    }
+
+    // Monta as categorias com uma barra fina proporcional.
+    let linhasDeCategoria = '';
+    for (const categoria in painel.porCategoria) {
+        // Pega a quantidade da categoria.
+        const quantidade = painel.porCategoria[categoria];
+
+        linhasDeCategoria += `
+            <div class="mb-2">
+                <div class="resumo-linha pb-1"><span>${escaparHtml(rotulo(categoria))}</span><strong>${quantidade}</strong></div>
+                <div class="barra-fina"><span style="width: ${(quantidade / maiorCategoria) * 100}%"></span></div>
+            </div>`;
+    }
+    document.getElementById('lista-categorias').innerHTML = linhasDeCategoria;
 }
 
 // Liga ou desliga a atualização automática.
