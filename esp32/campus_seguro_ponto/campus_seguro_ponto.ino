@@ -13,9 +13,9 @@ const char* WIFI_PASS = "SENHA_DA_REDE";
 const bool  NO_WOKWI  = false;            // true = simulador Wokwi | false = ESP32 físico
 
 // Endereço da API, sem barra no final:
-//  - publicada: "https://SEU-SITE.runasp.net"
+//  - publicada: "https://campusseguro.runasp.net"
 //  - local:     "http://IP_DO_COMPUTADOR:5080" (rode a API com: dotnet run --urls http://0.0.0.0:5080)
-const char* SERVIDOR = "https://SEU-SITE.runasp.net";
+const char* SERVIDOR = "https://campusseguro.runasp.net";
 
 // Código e chave do ponto (copie da tela "Pontos de apoio", logado como Administrador)
 const char* PONTO_ID          = "PONTO-01";

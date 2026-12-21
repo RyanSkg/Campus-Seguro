@@ -21,11 +21,11 @@ A aplicação é implantada na nuvem na **MonsterASP.NET** (site ASP.NET Core + 
 
 | O quê | Endereço |
 |---|---|
-| Painel web | https://SEU-SITE.runasp.net |
-| Swagger | https://SEU-SITE.runasp.net/swagger |
-| Saúde da API e do banco | https://SEU-SITE.runasp.net/health |
+| Painel web | https://campusseguro.runasp.net |
+| Swagger | https://campusseguro.runasp.net/swagger |
+| Saúde da API e do banco | https://campusseguro.runasp.net/health |
 
-> Troque `SEU-SITE` pelo endereço do site criado na hospedagem (veja o [guia de implantação](docs/DEPLOY.md)).
+> Hospedado na MonsterASP.NET (datacenter na Europa). O primeiro acesso depois de um tempo parado pode levar alguns segundos. Para publicar em outro site, veja o [guia de implantação](docs/DEPLOY.md).
 
 Usuários de demonstração:
 
@@ -167,7 +167,7 @@ Para desenvolver só o front-end com recarga automática, abra a pasta `frontend
 1. Monte o circuito: botões nos GPIO 17 (orientação), 19 (denúncia) e 18 (emergência), com o outro lado no GND; LEDs nos GPIO 5 (verde), 21 (amarelo) e 22 (vermelho), cada um com resistor de 220 ohms.
 2. No painel, entre como Administrador, abra **Pontos de apoio**, edite (ou cadastre) o ponto e copie a **chave do dispositivo**.
 3. Abra `esp32/campus_seguro_ponto/campus_seguro_ponto.ino` e preencha `WIFI_SSID`, `WIFI_PASS`, `SERVIDOR`, `PONTO_ID` e `CHAVE_DISPOSITIVO`.
-    - API publicada: `SERVIDOR = "https://SEU-SITE.runasp.net"`.
+    - API publicada: `SERVIDOR = "https://campusseguro.runasp.net"`.
     - API local: rode com `dotnet run --urls http://0.0.0.0:5080` e use `SERVIDOR = "http://IP_DO_COMPUTADOR:5080"` (ESP32 e computador na mesma rede, porta 5080 liberada no firewall).
 4. Envie para a placa. No Monitor Serial (115200) deve aparecer `TESTE: API OK, ponto reconhecido`, e o ponto fica **Online** no painel.
 
