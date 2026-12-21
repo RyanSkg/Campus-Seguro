@@ -27,26 +27,16 @@ async function carregarPainel() {
         // Pega os dados.
         const painel = resposta.dados;
 
-        // Atualiza os números dos cartões.
-        document.getElementById('numero-total').textContent = painel.totalDeOcorrencias;
-        document.getElementById('numero-pendentes').textContent = painel.ocorrenciasPendentes;
-        document.getElementById('numero-emergencias').textContent = painel.emergenciasPendentes;
-        document.getElementById('numero-online').textContent = `${painel.pontosOnline} de ${painel.pontosAtivos}`;
-
         // Mostra ou esconde o aviso de emergência.
         atualizarAvisoDeEmergencia(painel.emergenciasPendentes);
 
-        // Desenha as barras de quantidade.
-        desenharBarras('lista-tipos', painel.porTipo, painel.totalDeOcorrencias, CORES_DOS_TIPOS);
-        desenharBarras('lista-categorias', painel.porCategoria, painel.totalDeOcorrencias, {});
-        desenharBarras('lista-status', painel.porStatus, painel.totalDeOcorrencias, CORES_DOS_STATUS);
-
-        // Desenha os pontos e as últimas ocorrências.
-        desenharPontos(painel.pontos);
-        desenharUltimas(painel.ultimasOcorrencias);
+        // Desenha cada parte da tela.
+        desenharPontos(painel.pontos, painel.pontosOnline, painel.pontosAtivos);
+        desenharFila(painel.ultimasOcorrencias);
+        desenharResumo(painel);
 
         // Mostra a hora da atualização e limpa um erro anterior.
-        document.getElementById('atualizado-em').textContent = 'Atualizado em ' + new Date().toLocaleTimeString('pt-BR');
+        document.getElementById('atualizado-em').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR');
         document.getElementById('alerta').innerHTML = '';
     } catch (erro) {
         mostrarAlerta('alerta', 'danger', erro.message, erro.erros);
@@ -55,16 +45,14 @@ async function carregarPainel() {
 
 // Mostra o aviso vermelho quando existe emergência pendente.
 function atualizarAvisoDeEmergencia(quantidade) {
-    // Pega o aviso.
-    const aviso = document.getElementById('aviso-emergencia');
-
     // Esconde quando não há emergência.
-    aviso.classList.toggle('d-none', quantidade === 0);
+    document.getElementById('aviso-emergencia').classList.toggle('d-none', quantidade === 0);
 
-    // Escreve o texto no singular ou no plural.
+    // Escreve o número e o texto no singular ou no plural.
+    document.getElementById('numero-emergencias').textContent = quantidade;
     document.getElementById('texto-emergencia').textContent = quantidade === 1
-        ? '1 emergência simulada aguardando atendimento.'
-        : `${quantidade} emergências simuladas aguardando atendimento.`;
+        ? 'emergência simulada aguardando atendimento'
+        : 'emergências simuladas aguardando atendimento';
 
     // Se chegou uma emergência nova desde a última atualização, toca um bipe curto.
     if (emergenciasAnteriores !== null && quantidade > emergenciasAnteriores) {
@@ -89,67 +77,139 @@ function tocarBipe() {
     }
 }
 
-// Desenha uma barra para cada item (tipo, categoria ou status) com a quantidade.
-function desenharBarras(idElemento, contagem, total, cores) {
-    // Monta uma linha para cada item.
-    document.getElementById(idElemento).innerHTML = Object.entries(contagem).map(([codigo, quantidade]) => {
-        // Calcula o tamanho da barra em porcentagem.
-        const porcentagem = total > 0 ? Math.round((quantidade / total) * 100) : 0;
+// Escreve há quanto tempo algo aconteceu (ex.: "há 12 s", "há 3 min").
+function tempoDecorrido(data) {
+    // Datas vazias aparecem como "nunca".
+    if (!data) {
+        return 'nunca';
+    }
 
-        // Pega a cor da barra (azul quando não houver cor específica).
-        const cor = (cores[codigo] || 'text-bg-primary').replace('text-bg-', 'bg-');
+    // Calcula a diferença em segundos.
+    const segundos = Math.max(0, Math.round((Date.now() - new Date(data).getTime()) / 1000));
+
+    if (segundos < 60) return `há ${segundos} s`;
+    if (segundos < 3600) return `há ${Math.floor(segundos / 60)} min`;
+    if (segundos < 86400) return `há ${Math.floor(segundos / 3600)} h`;
+    return formatarDataHora(data);
+}
+
+// Desenha a faixa de pontos de apoio com a luz de situação de cada um.
+function desenharPontos(pontos, online, ativos) {
+    // Mostra quantos pontos ativos estão online.
+    document.getElementById('resumo-pontos').textContent = `${online} de ${ativos} online`;
+
+    // Pega a faixa.
+    const lista = document.getElementById('lista-pontos');
+
+    // Se não houver pontos, convida a cadastrar.
+    if (pontos.length === 0) {
+        lista.innerHTML = '<a class="ponto" href="pontos.html">Nenhum ponto cadastrado. Cadastre o primeiro em Pontos de apoio.</a>';
+        return;
+    }
+
+    // Monta um bloco para cada ponto; o clique abre as ocorrências daquele ponto.
+    lista.innerHTML = pontos.map(p => {
+        // Escolhe a luz e o texto da situação.
+        let luz = 'luz';
+        let situacao = 'Desativado';
+        if (p.ativo) {
+            luz = p.online ? 'luz luz-online' : 'luz luz-offline';
+            situacao = p.online ? 'Online' : 'Offline';
+        }
 
         return `
-            <div class="mb-2">
-                <div class="d-flex justify-content-between small"><span>${escaparHtml(rotulo(codigo))}</span><strong>${quantidade}</strong></div>
-                <div class="progress barra-quantidade"><div class="progress-bar ${cor}" style="width: ${porcentagem}%"></div></div>
-            </div>`;
+            <a class="ponto" href="ocorrencias.html?pontoId=${p.id}" title="Ver as ocorrências do ${escaparHtml(p.codigo)}">
+                <span class="${luz}" aria-hidden="true"></span>
+                <span>
+                    <span class="codigo d-block">${escaparHtml(p.codigo)}</span>
+                    <span class="detalhe d-block">${escaparHtml(p.nome)}, ${p.ultimoSinal ? 'sinal ' + tempoDecorrido(p.ultimoSinal) : 'ainda sem sinal'}</span>
+                </span>
+                <span class="situacao">${situacao}</span>
+            </a>`;
     }).join('');
 }
 
-// Desenha a lista de pontos com a situação de cada um.
-function desenharPontos(pontos) {
+// Desenha a fila das últimas ocorrências.
+function desenharFila(ocorrencias) {
     // Pega a lista.
-    const lista = document.getElementById('lista-pontos');
-
-    // Se não houver pontos, avisa.
-    if (pontos.length === 0) {
-        lista.innerHTML = '<li class="list-group-item text-muted">Nenhum ponto cadastrado.</li>';
-        return;
-    }
-
-    // Monta um item para cada ponto.
-    lista.innerHTML = pontos.map(p => `
-        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-            <div>
-                <div class="fw-semibold">${escaparHtml(p.codigo)} · ${escaparHtml(p.nome)}</div>
-                <div class="small text-muted">Último sinal: ${formatarDataHora(p.ultimoSinal)}</div>
-            </div>
-            ${seloOnline(p)}
-        </li>`).join('');
-}
-
-// Desenha a tabela das últimas ocorrências.
-function desenharUltimas(ocorrencias) {
-    // Pega o corpo da tabela.
-    const tabela = document.getElementById('tabela-ultimas');
+    const fila = document.getElementById('fila-ocorrencias');
 
     // Se não houver ocorrências, avisa.
     if (ocorrencias.length === 0) {
-        tabela.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Nenhuma ocorrência recebida ainda.</td></tr>';
+        fila.innerHTML = '<li class="px-4 py-4 text-secondary">Nenhuma ocorrência recebida. Quando alguém apertar um botão de um ponto, ela aparece aqui.</li>';
         return;
     }
 
-    // Monta uma linha para cada ocorrência (emergência pendente fica destacada).
-    tabela.innerHTML = ocorrencias.map(o => `
-        <tr class="${o.prioritaria && o.status !== 'RESOLVIDA' ? 'linha-prioritaria' : ''}">
-            <td class="fw-semibold">${o.id}</td>
-            <td>${seloTipo(o.tipo)}</td>
-            <td class="d-none d-md-table-cell">${escaparHtml(rotulo(o.categoria))}</td>
-            <td>${escaparHtml(o.pontoCodigo)}</td>
-            <td>${seloStatus(o.status)}</td>
-            <td class="d-none d-lg-table-cell">${formatarDataHora(o.dataDeAbertura)}</td>
-        </tr>`).join('');
+    // Monta uma linha para cada ocorrência.
+    fila.innerHTML = ocorrencias.map(o => {
+        // Classes da linha: cor do tipo, destaque da emergência pendente e resolvida apagada.
+        const classes = ['item-fila', `tipo-${o.tipo}`];
+        if (o.prioritaria && o.status !== 'RESOLVIDA') classes.push('prioritaria');
+        if (o.status === 'RESOLVIDA') classes.push('resolvida');
+
+        // Título: tipo e, quando houver, a categoria.
+        const titulo = o.categoria ? `${rotulo(o.tipo)}: ${rotulo(o.categoria)}` : rotulo(o.tipo);
+
+        // Linha de detalhes: ponto, horário e responsável.
+        let detalhes = `${escaparHtml(o.pontoCodigo)}, ${tempoDecorrido(o.dataDeAbertura)}`;
+        if (o.responsavelNome) detalhes += `, com ${escaparHtml(o.responsavelNome)}`;
+
+        // Botão de atender só para as que ainda não foram resolvidas.
+        const botao = o.status !== 'RESOLVIDA'
+            ? `<a class="btn btn-sm btn-outline-primary" href="ocorrencias.html?atender=${o.id}">Atender</a>`
+            : '';
+
+        return `
+            <li class="${classes.join(' ')}">
+                <span class="barra-tipo" aria-hidden="true"></span>
+                <div>
+                    <div class="titulo-item">${escaparHtml(titulo)} <span class="text-secondary fw-normal small">#${o.id}</span></div>
+                    <div class="meta" title="${formatarDataHora(o.dataDeAbertura)}">${detalhes}</div>
+                </div>
+                <div class="acoes-item">
+                    <span class="status-texto status-${o.status}">${escaparHtml(rotulo(o.status))}</span>
+                    ${botao}
+                </div>
+            </li>`;
+    }).join('');
+}
+
+// Desenha a coluna de resumo.
+function desenharResumo(painel) {
+    // Número principal: ocorrências que ainda precisam de alguém.
+    document.getElementById('numero-pendentes').textContent = painel.ocorrenciasPendentes;
+    document.getElementById('numero-total').textContent = `de ${painel.totalDeOcorrencias} registradas`;
+
+    // Total usado para calcular as porcentagens.
+    const total = painel.totalDeOcorrencias;
+
+    // Barra única dividida por tipo, nas cores dos botões.
+    document.getElementById('barra-tipos').innerHTML = Object.entries(painel.porTipo)
+        .filter(([, quantidade]) => quantidade > 0)
+        .map(([tipo, quantidade]) => `<span class="cor-${tipo}" style="width: ${(quantidade / total) * 100}%" title="${escaparHtml(rotulo(tipo))}: ${quantidade}"></span>`)
+        .join('');
+
+    // Legenda dos tipos.
+    document.getElementById('lista-tipos').innerHTML = Object.entries(painel.porTipo).map(([tipo, quantidade]) => `
+        <div class="resumo-linha">
+            <span><span class="legenda-cor cor-${tipo}" aria-hidden="true"></span>${escaparHtml(rotulo(tipo))}</span>
+            <strong>${quantidade}</strong>
+        </div>`).join('');
+
+    // Status com o mesmo marcador da fila.
+    document.getElementById('lista-status').innerHTML = Object.entries(painel.porStatus).map(([status, quantidade]) => `
+        <div class="resumo-linha">
+            <span class="status-texto status-${status}">${escaparHtml(rotulo(status))}</span>
+            <strong>${quantidade}</strong>
+        </div>`).join('');
+
+    // Categorias com uma barra fina proporcional.
+    const maiorCategoria = Math.max(1, ...Object.values(painel.porCategoria));
+    document.getElementById('lista-categorias').innerHTML = Object.entries(painel.porCategoria).map(([categoria, quantidade]) => `
+        <div class="mb-2">
+            <div class="resumo-linha pb-1"><span>${escaparHtml(rotulo(categoria))}</span><strong>${quantidade}</strong></div>
+            <div class="barra-fina"><span style="width: ${(quantidade / maiorCategoria) * 100}%"></span></div>
+        </div>`).join('');
 }
 
 // Liga ou desliga a atualização automática.

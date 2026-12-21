@@ -1,110 +1,538 @@
-/* Aumenta o tamanho base da página: como o Bootstrap mede quase tudo em "rem",
-   textos, botões, campos e espaçamentos crescem juntos (16px -> 18px). */
-html {
-    font-size: 112.5%;
+/* ============================================================
+   Campus Seguro - identidade visual do painel
+   As cores dos tipos de ocorrência são as mesmas dos botões do ponto de apoio:
+   verde = orientação, amarelo = denúncia simulada, vermelho = emergência simulada.
+   ============================================================ */
+
+/* Paleta inspirada no HQ: fundo petróleo escuro, painéis translúcidos e destaque pêssego. */
+:root {
+    /* Cores base */
+    --cs-fundo: oklch(0.2 0.028 221);
+    --cs-superficie: oklch(0.27 0.034 221);
+    --cs-painel: oklch(0.27 0.03 221 / 0.72);
+    --cs-tinta: oklch(0.97 0.01 221);
+    --cs-tinta-suave: oklch(0.78 0.02 221);
+    --cs-linha: oklch(0.95 0.02 221 / 0.13);
+    --cs-linha-forte: oklch(0.95 0.02 221 / 0.24);
+    --cs-brilho: oklch(0.4 0.05 221 / 0.35);
+    --cs-acao: oklch(0.83 0.083 62);
+    --cs-acao-texto: oklch(0.3 0.033 218);
+    --cs-teal: oklch(0.74 0.064 196);
+
+    /* Cores dos botões do ponto */
+    --cs-verde: oklch(0.74 0.13 160);
+    --cs-amarelo: oklch(0.84 0.14 85);
+    --cs-vermelho: oklch(0.66 0.18 25);
+
+    /* Fundos das mesmas cores, transparentes sobre o petróleo */
+    --cs-verde-claro: oklch(0.74 0.13 160 / 0.16);
+    --cs-amarelo-claro: oklch(0.84 0.14 85 / 0.16);
+    --cs-vermelho-claro: oklch(0.66 0.18 25 / 0.18);
+
+    /* Tipografia do HQ: Rubik no texto e Work Sans nos títulos e números */
+    --cs-fonte-texto: "Rubik", "Segoe UI", system-ui, sans-serif;
+    --cs-fonte-placa: "Work Sans", "Segoe UI", system-ui, sans-serif;
 }
 
-/* Em telas grandes (monitores Full HD ou maiores), aumenta mais um pouco (19px). */
+/* Variáveis do Bootstrap no tema escuro, para modais, campos e tabelas seguirem a paleta. */
+[data-bs-theme="dark"] {
+    --bs-body-font-family: var(--cs-fonte-texto);
+    --bs-body-color: var(--cs-tinta);
+    --bs-body-bg: var(--cs-fundo);
+    --bs-secondary-color: var(--cs-tinta-suave);
+    --bs-tertiary-bg: var(--cs-superficie);
+    --bs-border-color: var(--cs-linha-forte);
+    --bs-border-color-translucent: var(--cs-linha);
+    --bs-primary: var(--cs-acao);
+    --bs-primary-rgb: 236, 190, 150;
+    --bs-link-color: var(--cs-acao);
+    --bs-link-color-rgb: 236, 190, 150;
+    --bs-link-hover-color: oklch(0.88 0.07 62);
+    --bs-success-rgb: 86, 200, 145;
+    --bs-warning-rgb: 236, 190, 60;
+    --bs-danger-rgb: 232, 98, 90;
+    --bs-emphasis-color: var(--cs-tinta);
+    --bs-focus-ring-color: oklch(0.74 0.064 196 / 0.4);
+}
+
+/* Tamanho base um pouco maior: como o Bootstrap mede quase tudo em "rem", tudo cresce junto. */
+html {
+    font-size: 106.25%;
+}
+
 @media (min-width: 1600px) {
     html {
-        font-size: 118.75%;
+        font-size: 112.5%;
     }
 }
 
-/* Fundo cinza claro em todas as páginas. */
-body {
-    background-color: #f4f6f9;
-    min-height: 100vh;
+@media (max-width: 575.98px) {
+    html {
+        font-size: 100%;
+    }
+
+    /* Os botões do topo ocupam a largura toda no celular. */
+    .cabecalho-pagina .btn {
+        width: 100%;
+    }
 }
 
-/* Deixa o conteúdo usar mais da largura da tela em monitores grandes. */
+body {
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    background:
+        radial-gradient(1200px 500px at 50% -10%, var(--cs-brilho), transparent 70%),
+        var(--cs-fundo);
+    background-attachment: fixed;
+}
+
+/* Deixa o conteúdo usar mais da largura em monitores grandes. */
 @media (min-width: 1200px) {
     .container {
         max-width: 92%;
     }
 }
 
-/* Tela de login centralizada. */
-.tela-login {
-    min-height: 100vh;
+/* Foco do teclado sempre visível. */
+:focus-visible {
+    outline: 2px solid var(--cs-teal);
+    outline-offset: 2px;
 }
 
-/* Largura do cartão de login. */
-.cartao-login {
-    max-width: 30rem;
+/* ---------- Títulos ---------- */
+
+h1, h2, h3, .h3 {
+    font-family: var(--cs-fonte-placa);
+    font-weight: 500;
 }
 
-/* Cartões com cantos mais arredondados. */
-.card {
-    border: none;
-    border-radius: 0.75rem;
+.cabecalho-pagina h1 {
+    font-size: 1.9rem;
+    line-height: 1.15;
 }
 
-/* Linhas da tabela mais altas, com mais espaço em volta do texto. */
+.titulo-bloco {
+    font-family: var(--cs-fonte-placa);
+    font-weight: 500;
+    font-size: 1.15rem;
+    margin: 0;
+}
+
+/* ---------- Barra do topo ---------- */
+
+.barra-topo {
+    background: oklch(0.27 0.028 221 / 0.8);
+    border-bottom: 1px solid var(--cs-linha);
+    backdrop-filter: blur(12px);
+}
+
+.barra-topo .navbar-brand {
+    font-family: var(--cs-fonte-placa);
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.barra-topo .navbar-brand .bi {
+    color: var(--cs-acao);
+}
+
+.barra-topo .nav-link {
+    border-radius: 0.45rem;
+}
+
+.barra-topo .nav-link.active {
+    background: oklch(0.33 0.033 221 / 0.6);
+}
+
+/* ---------- Superfícies ---------- */
+
+/* Blocos brancos com borda fina, sem sombra pesada. */
+.card,
+.bloco {
+    background: var(--cs-painel);
+    border: 1px solid var(--cs-linha);
+    border-radius: 1rem;
+    backdrop-filter: blur(12px);
+}
+
+.modal-content {
+    background: var(--cs-superficie);
+    border: 1px solid var(--cs-linha-forte);
+    border-radius: 1rem;
+}
+
+/* Botão principal no pêssego do HQ, com texto escuro. */
+.btn-primary {
+    --bs-btn-bg: var(--cs-acao);
+    --bs-btn-border-color: var(--cs-acao);
+    --bs-btn-color: var(--cs-acao-texto);
+    --bs-btn-hover-bg: oklch(0.87 0.08 62);
+    --bs-btn-hover-border-color: oklch(0.87 0.08 62);
+    --bs-btn-hover-color: var(--cs-acao-texto);
+    --bs-btn-active-bg: oklch(0.87 0.08 62);
+    --bs-btn-active-color: var(--cs-acao-texto);
+    --bs-btn-disabled-bg: var(--cs-acao);
+    --bs-btn-disabled-color: var(--cs-acao-texto);
+    font-weight: 500;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--cs-acao);
+    --bs-btn-border-color: oklch(0.83 0.083 62 / 0.5);
+    --bs-btn-hover-bg: oklch(0.83 0.083 62 / 0.16);
+    --bs-btn-hover-color: var(--cs-acao);
+    --bs-btn-hover-border-color: var(--cs-acao);
+}
+
+.btn,
+.form-control,
+.form-select {
+    border-radius: 0.45rem;
+}
+
+.form-control,
+.form-select {
+    background-color: oklch(0.2 0.028 221 / 0.6);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--cs-teal);
+}
+
+.bloco {
+    padding: 1.25rem;
+}
+
+/* ---------- Tabelas (ocorrências e pontos) ---------- */
+
 .table > :not(caption) > * > * {
-    padding: 0.9rem 0.85rem;
+    padding: 0.85rem 0.8rem;
 }
 
-/* Cabeçalho da tabela com fundo suave. */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: oklch(0.33 0.033 221 / 0.3);
+    --bs-table-border-color: var(--cs-linha);
+}
+
 .table thead th {
-    background-color: #e9eef6;
+    background: transparent;
+    color: var(--cs-tinta-suave);
+    font-size: 0.8rem;
+    font-weight: 400;
     white-space: nowrap;
 }
 
-/* Coluna de ações sem quebrar linha. */
 .coluna-acoes {
     white-space: nowrap;
     width: 1%;
 }
 
-/* Em celulares, volta ao tamanho normal (16px) para caber na tela. */
-@media (max-width: 575.98px) {
-    html {
-        font-size: 100%;
-    }
+/* Linha de uma emergência ainda não resolvida. */
+.linha-prioritaria > td {
+    background-color: var(--cs-vermelho-claro);
+}
 
-    /* Os botões do topo ocupam a largura toda. */
-    .cabecalho-pagina .btn {
-        width: 100%;
+/* Selo do tipo de ocorrência com as cores do ponto (o amarelo usa texto escuro para ter contraste). */
+.text-bg-warning {
+    color: #2b2000 !important;
+}
+
+.text-bg-success {
+    color: #052e1c !important;
+}
+
+/* ---------- Login ---------- */
+
+.tela-login {
+    min-height: 100vh;
+}
+
+.cartao-login {
+    max-width: 30rem;
+}
+
+/* ---------- Painel ---------- */
+
+/* Aviso de emergência: único elemento que se mexe sozinho na tela, para chamar a atenção. */
+.aviso-emergencia {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.5rem;
+    background: var(--cs-vermelho-claro);
+    border: 1px solid var(--cs-vermelho);
+    color: var(--cs-tinta);
+    animation: pulsar 1.8s ease-in-out infinite;
+}
+
+.aviso-emergencia .numero-aviso {
+    font-family: var(--cs-fonte-placa);
+    font-size: 2.6rem;
+    font-weight: 500;
+    color: var(--cs-vermelho);
+    line-height: 1;
+}
+
+@keyframes pulsar {
+    50% {
+        box-shadow: 0 0 0 6px oklch(0.66 0.18 25 / 0.25);
     }
 }
 
-/* Cor da barra do topo. */
-.barra-topo {
-    background-color: #1f3a5f;
+@media (prefers-reduced-motion: reduce) {
+    .aviso-emergencia {
+        animation: none;
+    }
 }
 
-/* Números grandes dos cartões do painel. */
-.numero-painel {
-    font-size: 2rem;
-    font-weight: 600;
+/* Faixa com os pontos de apoio, logo abaixo do título. */
+.faixa-pontos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+}
+
+.ponto {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    background: var(--cs-painel);
+    border: 1px solid var(--cs-linha);
+    border-radius: 0.75rem;
+    backdrop-filter: blur(12px);
+    color: inherit;
+    text-decoration: none;
+}
+
+.ponto:hover {
+    border-color: var(--cs-linha-forte);
+    background: oklch(0.33 0.033 221 / 0.6);
+}
+
+/* Luz de situação do ponto. */
+.luz {
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--cs-tinta-suave);
+}
+
+.luz-online {
+    background: var(--cs-verde);
+    box-shadow: 0 0 0 4px var(--cs-verde-claro);
+}
+
+.luz-offline {
+    background: var(--cs-vermelho);
+    box-shadow: 0 0 0 4px var(--cs-vermelho-claro);
+}
+
+.ponto .codigo {
+    font-family: var(--cs-fonte-placa);
+    font-size: 1.1rem;
+    font-weight: 500;
     line-height: 1.1;
 }
 
-/* Alerta de emergência piscando devagar, para chamar a atenção da equipe. */
-.alerta-emergencia {
-    animation: piscar 1.6s ease-in-out infinite;
+.ponto .detalhe {
+    font-size: 0.82rem;
+    color: var(--cs-tinta-suave);
 }
 
-@keyframes piscar {
-    50% {
-        opacity: 0.65;
-    }
+.ponto .situacao {
+    margin-left: auto;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-/* Linha da tabela de uma emergência ainda não resolvida. */
-.linha-prioritaria > td {
-    background-color: #fdecee;
+/* Fila de ocorrências: cada linha tem a barra da cor do botão apertado no ponto. */
+.fila {
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
-/* Barras de quantidade do painel. */
-.barra-quantidade {
-    height: 0.6rem;
+.fila li + li {
+    border-top: 1px solid var(--cs-linha);
 }
 
-/* Chave do dispositivo em fonte de código. */
+.item-fila {
+    display: grid;
+    grid-template-columns: 0.4rem 1fr auto;
+    gap: 0 1rem;
+    align-items: center;
+    padding: 0.85rem 1.25rem 0.85rem 0;
+}
+
+.item-fila .barra-tipo {
+    align-self: stretch;
+    border-radius: 0 0.25rem 0.25rem 0;
+}
+
+.tipo-ORIENTACAO .barra-tipo { background: var(--cs-verde); }
+.tipo-DENUNCIA_SIMULADA .barra-tipo { background: var(--cs-amarelo); }
+.tipo-EMERGENCIA_SIMULADA .barra-tipo { background: var(--cs-vermelho); }
+
+/* Emergência ainda não resolvida ganha fundo vermelho claro. */
+.item-fila.prioritaria {
+    background: var(--cs-vermelho-claro);
+}
+
+/* Ocorrência resolvida fica mais apagada. */
+.item-fila.resolvida {
+    color: var(--cs-tinta-suave);
+}
+
+.item-fila .titulo-item {
+    font-weight: 600;
+}
+
+.item-fila .meta {
+    font-size: 0.85rem;
+    color: var(--cs-tinta-suave);
+}
+
+.item-fila .acoes-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Situação escrita com um marcador colorido, sem caixa. */
+.status-texto {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-texto::before {
+    content: "";
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-ABERTA { color: var(--cs-vermelho); }
+.status-EM_ATENDIMENTO { color: var(--cs-teal); }
+.status-RESOLVIDA { color: var(--cs-tinta-suave); }
+
+/* Coluna de resumo. */
+.numero-grande {
+    font-family: var(--cs-fonte-placa);
+    font-size: 3.2rem;
+    font-weight: 500;
+    color: var(--cs-acao);
+    line-height: 1;
+}
+
+.resumo-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+}
+
+.resumo-linha strong {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Barra única dividida por tipo, nas cores dos botões. */
+.barra-dividida {
+    display: flex;
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    background: oklch(0.95 0.02 221 / 0.1);
+}
+
+.barra-dividida span {
+    display: block;
+    height: 100%;
+}
+
+.legenda-cor {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.45rem;
+    border-radius: 2px;
+    vertical-align: -0.05rem;
+}
+
+.cor-ORIENTACAO { background: var(--cs-verde); }
+.cor-DENUNCIA_SIMULADA { background: var(--cs-amarelo); }
+.cor-EMERGENCIA_SIMULADA { background: var(--cs-vermelho); }
+
+/* Barras finas das categorias. */
+.barra-fina {
+    height: 0.35rem;
+    border-radius: 0.2rem;
+    background: oklch(0.95 0.02 221 / 0.1);
+}
+
+.barra-fina span {
+    display: block;
+    height: 100%;
+    border-radius: 0.2rem;
+    background: var(--cs-teal);
+}
+
+.separador {
+    border-top: 1px solid var(--cs-linha);
+    margin: 1.1rem 0;
+}
+
+/* ---------- Pontos de apoio ---------- */
+
 .chave-dispositivo {
     font-family: Consolas, monospace;
     font-size: 0.85em;
     word-break: break-all;
+}
+
+/* Selo azul do Bootstrap (status "em atendimento") com texto escuro sobre o pêssego. */
+.text-bg-primary {
+    color: var(--cs-acao-texto) !important;
+}
+
+/* Chaves liga/desliga no pêssego, em vez do azul padrão do Bootstrap. */
+.form-check-input:checked {
+    background-color: var(--cs-acao);
+    border-color: var(--cs-acao);
+}
+
+/* No celular, as ações da fila descem para baixo do texto e o aviso quebra em duas linhas. */
+@media (max-width: 575.98px) {
+    .item-fila {
+        grid-template-columns: 0.4rem 1fr;
+        padding-right: 1rem;
+    }
+
+    .item-fila .barra-tipo {
+        grid-row: span 2;
+    }
+
+    .item-fila .acoes-item {
+        grid-column: 2;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+    }
+
+    .aviso-emergencia {
+        flex-wrap: wrap;
+    }
+
+    .aviso-emergencia .btn {
+        width: 100%;
+    }
 }

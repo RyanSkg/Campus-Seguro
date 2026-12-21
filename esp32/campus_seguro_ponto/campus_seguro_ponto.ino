@@ -40,6 +40,7 @@ const int LED_VERDE    = 5;      // D5   orientação
 const int LED_AMARELO  = 21;     // D21  denúncia simulada
 const int LED_VERMELHO = 22;     // D22  emergência simulada
 
+const unsigned long TEMPO_LED = 5000;          // o LED do botão apertado apaga sozinho depois de 5 s
 const unsigned long INTERVALO_SINAL = 10000;   // sinal de vida a cada 10 s (a API marca offline depois de 30 s)
 
 const char* TIPOS[4] = {"NENHUM", "ORIENTACAO", "DENUNCIA_SIMULADA", "EMERGENCIA_SIMULADA"};
@@ -51,6 +52,8 @@ struct Evento {
 };
 
 int botaoAtual = 0;
+int ledAceso = 0;                         // botão cujo LED está aceso (0 = nenhum)
+unsigned long ledAcesoEm = 0;
 int cliquesDenuncia = 0;                  // cliques no botão de denúncia ainda não enviados
 unsigned long ultimoCliqueDenuncia = 0;
 QueueHandle_t filaEventos;
@@ -64,6 +67,8 @@ int lerBotao() {
 }
 
 void acenderLed(int botao) {
+  ledAceso = botao;
+  ledAcesoEm = millis();
   digitalWrite(LED_VERDE,    botao == 1 ? HIGH : LOW);
   digitalWrite(LED_AMARELO,  botao == 2 ? HIGH : LOW);
   digitalWrite(LED_VERMELHO, botao == 3 ? HIGH : LOW);
@@ -200,7 +205,12 @@ void loop() {
   if (falhaEnvio) {                       // sinaliza falha de envio no próprio ponto
     falhaEnvio = false;
     piscarTodos(3);
-    acenderLed(botaoAtual);
+    acenderLed(0);
+  }
+
+  // Apaga o LED depois de alguns segundos (a contagem de cliques da denúncia mantém o amarelo aceso)
+  if (ledAceso != 0 && cliquesDenuncia == 0 && millis() - ledAcesoEm > TEMPO_LED) {
+    acenderLed(0);
   }
 
   // Fecha a contagem da denúncia quando passa a janela sem novo clique
@@ -208,6 +218,7 @@ void loop() {
     int cliques = min(cliquesDenuncia, 4);
     cliquesDenuncia = 0;
     confirmarCliques(cliques);
+    acenderLed(2);                        // mantém o amarelo aceso por mais TEMPO_LED depois do envio
     enfileirar(2, CATEGORIAS_DENUNCIA[cliques - 1]);
   }
 
@@ -217,7 +228,7 @@ void loop() {
     if (lerBotao() == lido) {
       botaoAtual = lido;
       if (botaoAtual != 0) {
-        acenderLed(botaoAtual);           // o LED fica aceso até o próximo acionamento
+        acenderLed(botaoAtual);           // o LED acende e apaga sozinho depois de TEMPO_LED
         if (botaoAtual == 2) {
           // Denúncia: só conta o clique; o envio acontece quando a contagem fecha
           cliquesDenuncia++;

@@ -289,4 +289,10 @@ document.getElementById('filtro-tipo').addEventListener('change', carregarOcorre
 document.getElementById('filtro-ponto').addEventListener('change', carregarOcorrencias);
 
 // Carrega os pontos e depois as ocorrências quando a página abre.
-carregarPontos().then(carregarOcorrencias);
+// Se veio "?atender=ID" (botão Atender do painel), já abre o atendimento dessa ocorrência.
+carregarPontos().then(carregarOcorrencias).then(() => {
+    const idParaAtender = Number(parametrosDaUrl.get('atender'));
+    if (idParaAtender && ocorrencias.some(o => o.id === idParaAtender && o.status !== 'RESOLVIDA')) {
+        abrirAtendimento(idParaAtender);
+    }
+});

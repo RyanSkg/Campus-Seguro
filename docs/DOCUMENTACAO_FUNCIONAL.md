@@ -108,7 +108,7 @@ ABERTA ──► EM_ATENDIMENTO ──► RESOLVIDA
 
 ### 5.5 Ponto de apoio físico (ESP32)
 
-- Ao apertar um botão, o LED da cor correspondente acende e fica aceso até o próximo acionamento.
+- Ao apertar um botão, o LED da cor correspondente acende e apaga sozinho depois de 5 segundos.
 - No botão de **denúncia**, o número de cliques escolhe a categoria: **1 clique = racismo**, **2 = machismo**, **3 = assédio** e **4 = discriminação**. Depois de 1,5 segundo sem novo clique, o LED amarelo pisca uma vez por clique, confirmando a categoria, e a denúncia é enviada.
 - A ocorrência é enviada na hora; se a internet falhar, o ponto tenta mais duas vezes.
 - Se não conseguir enviar, os **três LEDs piscam três vezes**, avisando quem está no ponto.

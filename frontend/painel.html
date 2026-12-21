@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Painel - Campus Seguro</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="css/estilo.css" rel="stylesheet">
 </head>
 <body>
@@ -14,13 +16,13 @@
 
 
     <main class="container py-4">
-        <!-- Título e horário da última atualização. -->
-        <div class="cabecalho-pagina d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <!-- Título, horário da última atualização e atualização automática. -->
+        <div class="cabecalho-pagina d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-3">
             <div>
-                <h1 class="h3 mb-0">Painel</h1>
-                <p class="text-muted small mb-0" id="atualizado-em">Carregando...</p>
+                <h1 class="mb-1">Painel</h1>
+                <p class="text-secondary small mb-0" id="atualizado-em">Carregando...</p>
             </div>
-            <div class="form-check form-switch">
+            <div class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" role="switch" id="atualizar-sozinho" checked>
                 <label class="form-check-label small" for="atualizar-sozinho">Atualizar a cada 5 segundos</label>
             </div>
@@ -30,95 +32,63 @@
         <div id="alerta"></div>
 
         <!-- Aviso de emergência (só aparece quando existe emergência pendente). -->
-        <div class="alert alert-danger alerta-emergencia d-none d-flex align-items-center gap-2" id="aviso-emergencia" role="alert">
-            <i class="bi bi-exclamation-octagon-fill fs-4"></i>
-            <div class="flex-grow-1"><strong id="texto-emergencia"></strong></div>
-            <a href="ocorrencias.html?status=ABERTA&tipo=EMERGENCIA_SIMULADA" class="btn btn-light btn-sm">Ver emergências</a>
+        <div class="aviso-emergencia d-none mb-3" id="aviso-emergencia" role="alert">
+            <span class="numero-aviso" id="numero-emergencias">0</span>
+            <div class="flex-grow-1">
+                <strong id="texto-emergencia"></strong>
+                <div class="small">Atenda primeiro: a emergência é o pedido de ajuda prioritário.</div>
+            </div>
+            <a href="ocorrencias.html?status=ABERTA&tipo=EMERGENCIA_SIMULADA" class="btn btn-light btn-sm fw-semibold">Ver emergências</a>
         </div>
 
-        <!-- Cartões com os números principais. -->
-        <div class="row g-3 mb-3">
-            <div class="col-6 col-lg-3">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <div class="text-muted small">Ocorrências registradas</div>
-                    <div class="numero-painel" id="numero-total">0</div>
-                </div></div>
+        <!-- Situação de cada ponto de apoio. -->
+        <section class="mb-4" aria-labelledby="titulo-pontos">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <h2 class="titulo-bloco" id="titulo-pontos">Pontos de apoio</h2>
+                <span class="small text-secondary" id="resumo-pontos"></span>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <div class="text-muted small">Pendentes de atendimento</div>
-                    <div class="numero-painel text-primary" id="numero-pendentes">0</div>
-                </div></div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <div class="text-muted small">Emergências pendentes</div>
-                    <div class="numero-painel text-danger" id="numero-emergencias">0</div>
-                </div></div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <div class="text-muted small">Pontos online</div>
-                    <div class="numero-painel text-success" id="numero-online">0</div>
-                </div></div>
-            </div>
-        </div>
+            <div class="faixa-pontos" id="lista-pontos"></div>
+        </section>
 
-        <!-- Quantidades por tipo, categoria e status. -->
-        <div class="row g-3 mb-3">
-            <div class="col-12 col-lg-4">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <h2 class="h6">Por tipo</h2>
-                    <div id="lista-tipos"></div>
-                </div></div>
-            </div>
-            <div class="col-12 col-lg-4">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <h2 class="h6">Por categoria</h2>
-                    <div id="lista-categorias"></div>
-                </div></div>
-            </div>
-            <div class="col-12 col-lg-4">
-                <div class="card shadow-sm h-100"><div class="card-body">
-                    <h2 class="h6">Por status</h2>
-                    <div id="lista-status"></div>
-                </div></div>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            <!-- Situação de cada ponto de apoio. -->
-            <div class="col-12 col-xl-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body pb-0"><h2 class="h6">Pontos de apoio</h2></div>
-                    <ul class="list-group list-group-flush" id="lista-pontos"></ul>
-                </div>
-            </div>
-
-            <!-- Últimas ocorrências recebidas. -->
-            <div class="col-12 col-xl-8">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body pb-0 d-flex justify-content-between">
-                        <h2 class="h6">Últimas ocorrências</h2>
+        <div class="row g-4">
+            <!-- Fila das últimas ocorrências, com a cor do botão apertado no ponto. -->
+            <section class="col-12 col-xl-8" aria-labelledby="titulo-fila">
+                <div class="bloco p-0 overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-baseline px-4 pt-3 pb-2">
+                        <h2 class="titulo-bloco" id="titulo-fila">Últimas ocorrências</h2>
                         <a href="ocorrencias.html" class="small">Ver todas</a>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Tipo</th>
-                                    <th class="d-none d-md-table-cell">Categoria</th>
-                                    <th>Ponto</th>
-                                    <th>Status</th>
-                                    <th class="d-none d-lg-table-cell">Recebida em</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabela-ultimas"></tbody>
-                        </table>
-                    </div>
+                    <ul class="fila" id="fila-ocorrencias"></ul>
                 </div>
-            </div>
+            </section>
+
+            <!-- Resumo dos números. -->
+            <aside class="col-12 col-xl-4" aria-labelledby="titulo-resumo">
+                <div class="bloco">
+                    <h2 class="titulo-bloco mb-3" id="titulo-resumo">Resumo</h2>
+
+                    <div class="d-flex align-items-end gap-3">
+                        <div class="numero-grande" id="numero-pendentes">0</div>
+                        <div class="pb-1">aguardando atendimento<br><span class="small text-secondary" id="numero-total">de 0 registradas</span></div>
+                    </div>
+
+                    <div class="separador"></div>
+
+                    <h3 class="h6 fw-semibold">Por tipo</h3>
+                    <div class="barra-dividida mb-2" id="barra-tipos"></div>
+                    <div id="lista-tipos"></div>
+
+                    <div class="separador"></div>
+
+                    <h3 class="h6 fw-semibold">Por status</h3>
+                    <div id="lista-status"></div>
+
+                    <div class="separador"></div>
+
+                    <h3 class="h6 fw-semibold">Por categoria</h3>
+                    <div id="lista-categorias"></div>
+                </div>
+            </aside>
         </div>
     </main>
 
