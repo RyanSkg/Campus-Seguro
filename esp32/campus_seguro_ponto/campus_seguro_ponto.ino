@@ -1,5 +1,6 @@
 // Campus Seguro - ponto de apoio ESP32 (protótipo acadêmico, dados fictícios)
 // 3 botões (orientação, denúncia simulada, emergência simulada) + 3 LEDs.
+// Botão de denúncia: o número de cliques escolhe a categoria (1 = racismo, 2 = machismo, 3 = assédio, 4 = discriminação).
 // Envia as ocorrências para a API do Campus Seguro (publicada ou local) e um sinal de vida a cada 10 segundos.
 // O ponto se identifica pela chave gerada no cadastro (tela "Pontos de apoio"), enviada no cabeçalho X-Chave-Dispositivo.
 // A rede roda em uma tarefa separada, para não travar a leitura dos botões.
@@ -21,8 +22,12 @@ const char* SERVIDOR = "https://campusseguro.runasp.net";
 const char* PONTO_ID          = "PONTO-01";
 const char* CHAVE_DISPOSITIVO = "chave-ponto-01-troque-esta-chave";
 
-// Categoria enviada na orientação e na denúncia ("" = usar a categoria padrão do ponto, definida no painel)
-const char* CATEGORIA = "";               // "", RACISMO, MACHISMO, ASSEDIO ou DISCRIMINACAO
+// Categoria enviada na orientação ("" = usar a categoria padrão do ponto, definida no painel)
+const char* CATEGORIA_ORIENTACAO = "";    // "", RACISMO, MACHISMO, ASSEDIO ou DISCRIMINACAO
+
+// Categoria da denúncia pelo número de cliques no botão amarelo (1, 2, 3 ou 4 cliques)
+const char* CATEGORIAS_DENUNCIA[4] = {"RACISMO", "MACHISMO", "ASSEDIO", "DISCRIMINACAO"};
+const unsigned long JANELA_CLIQUES = 1500;   // espera 1,5 s sem clique para fechar a contagem
 // ============================
 
 // Botões: um lado no GPIO, o outro no GND (usam o resistor interno INPUT_PULLUP)
@@ -39,7 +44,15 @@ const unsigned long INTERVALO_SINAL = 10000;   // sinal de vida a cada 10 s (a A
 
 const char* TIPOS[4] = {"NENHUM", "ORIENTACAO", "DENUNCIA_SIMULADA", "EMERGENCIA_SIMULADA"};
 
+// Ocorrência que vai para a fila de envio: botão + categoria (vazia = padrão do ponto ou emergência)
+struct Evento {
+  int botao;
+  const char* categoria;
+};
+
 int botaoAtual = 0;
+int cliquesDenuncia = 0;                  // cliques no botão de denúncia ainda não enviados
+unsigned long ultimoCliqueDenuncia = 0;
 QueueHandle_t filaEventos;
 volatile bool falhaEnvio = false;
 
@@ -113,9 +126,9 @@ int enviar(const char* rota, const String& corpo) {
   return code;
 }
 
-bool enviarEvento(int botao) {
-  String corpo = String("{\"ponto\":\"") + PONTO_ID + "\",\"tipo\":\"" + TIPOS[botao] + "\"";
-  if (botao != 3 && strlen(CATEGORIA) > 0) corpo += String(",\"categoria\":\"") + CATEGORIA + "\"";   // emergência não tem categoria
+bool enviarEvento(const Evento& evento) {
+  String corpo = String("{\"ponto\":\"") + PONTO_ID + "\",\"tipo\":\"" + TIPOS[evento.botao] + "\"";
+  if (evento.botao != 3 && strlen(evento.categoria) > 0) corpo += String(",\"categoria\":\"") + evento.categoria + "\"";   // emergência não tem categoria
   corpo += "}";
   for (int tentativa = 1; tentativa <= 3; tentativa++) {
     int code = enviar("/api/dispositivos/eventos", corpo);
@@ -134,9 +147,9 @@ void tarefaRede(void* param) {
   for (;;) {
     if (WiFi.status() != WL_CONNECTED) { conectarWifi(); continue; }
 
-    int botao;
-    if (xQueueReceive(filaEventos, &botao, pdMS_TO_TICKS(100)) == pdTRUE) {
-      if (!enviarEvento(botao)) {
+    Evento evento;
+    if (xQueueReceive(filaEventos, &evento, pdMS_TO_TICKS(100)) == pdTRUE) {
+      if (!enviarEvento(evento)) {
         Serial.println("FALHA ao enviar a ocorrencia");
         falhaEnvio = true;
       }
@@ -163,9 +176,24 @@ void setup() {
   pinMode(LED_VERDE, OUTPUT); pinMode(LED_AMARELO, OUTPUT); pinMode(LED_VERMELHO, OUTPUT);
   piscarTodos(1);                         // teste de LEDs na partida
   Serial.printf("%s iniciado. API: %s\n", PONTO_ID, SERVIDOR);
-  filaEventos = xQueueCreate(8, sizeof(int));
+  filaEventos = xQueueCreate(8, sizeof(Evento));
   conectarWifi();
   xTaskCreate(tarefaRede, "rede", 12288, NULL, 1, NULL);   // pilha maior por causa do HTTPS
+}
+
+// Coloca uma ocorrência na fila de envio
+void enfileirar(int botao, const char* categoria) {
+  Evento evento = {botao, categoria};
+  Serial.printf("Ocorrencia: %s | %s | %s\n", PONTO_ID, TIPOS[botao], strlen(categoria) > 0 ? categoria : "categoria padrao");
+  xQueueSend(filaEventos, &evento, 0);
+}
+
+// Pisca o LED amarelo uma vez por clique, confirmando a categoria escolhida
+void confirmarCliques(int cliques) {
+  for (int i = 0; i < cliques; i++) {
+    digitalWrite(LED_AMARELO, LOW);  delay(150);
+    digitalWrite(LED_AMARELO, HIGH); delay(150);
+  }
 }
 
 void loop() {
@@ -175,6 +203,14 @@ void loop() {
     acenderLed(botaoAtual);
   }
 
+  // Fecha a contagem da denúncia quando passa a janela sem novo clique
+  if (cliquesDenuncia > 0 && millis() - ultimoCliqueDenuncia > JANELA_CLIQUES) {
+    int cliques = min(cliquesDenuncia, 4);
+    cliquesDenuncia = 0;
+    confirmarCliques(cliques);
+    enfileirar(2, CATEGORIAS_DENUNCIA[cliques - 1]);
+  }
+
   int lido = lerBotao();
   if (lido != botaoAtual) {
     delay(30);                            // antirruído (debounce)
@@ -182,8 +218,13 @@ void loop() {
       botaoAtual = lido;
       if (botaoAtual != 0) {
         acenderLed(botaoAtual);           // o LED fica aceso até o próximo acionamento
-        Serial.printf("Ocorrencia: %s | %s\n", PONTO_ID, TIPOS[botaoAtual]);
-        xQueueSend(filaEventos, &botaoAtual, 0);
+        if (botaoAtual == 2) {
+          // Denúncia: só conta o clique; o envio acontece quando a contagem fecha
+          cliquesDenuncia++;
+          ultimoCliqueDenuncia = millis();
+        } else {
+          enfileirar(botaoAtual, botaoAtual == 1 ? CATEGORIA_ORIENTACAO : "");
+        }
       }
     }
   }

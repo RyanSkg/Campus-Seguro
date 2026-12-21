@@ -61,7 +61,7 @@ ABERTA ──► EM_ATENDIMENTO ──► RESOLVIDA
 | RN02 | Só o **Administrador** cadastra, altera e exclui pontos de apoio, vê a chave dos pontos e exclui ocorrências. |
 | RN03 | Os tipos aceitos são **orientação**, **denúncia simulada** e **emergência simulada**. As categorias aceitas são **racismo**, **machismo**, **assédio** e **discriminação**. |
 | RN04 | A **emergência simulada não tem categoria**. Orientação e denúncia precisam de categoria. |
-| RN05 | Quando o ponto envia uma orientação ou denúncia sem categoria, o sistema usa a **categoria padrão do ponto**, definida no cadastro. |
+| RN05 | No ponto, a categoria da **denúncia** é escolhida pelo número de cliques no botão amarelo (1 = racismo, 2 = machismo, 3 = assédio, 4 = discriminação). Quando o ponto envia uma orientação ou denúncia sem categoria, o sistema usa a **categoria padrão do ponto**, definida no cadastro. |
 | RN06 | O ponto só é aceito com uma **chave válida**. A chave é gerada pelo sistema (32 caracteres aleatórios), só aparece para o Administrador e pode ser trocada; a antiga para de funcionar. |
 | RN07 | **Ponto desativado não recebe ocorrências**, nem pelo botão nem pelo painel. |
 | RN08 | O ponto envia um **sinal de vida a cada 10 segundos**. Sem sinal por **30 segundos**, ele aparece como **offline** no painel. |
@@ -109,6 +109,7 @@ ABERTA ──► EM_ATENDIMENTO ──► RESOLVIDA
 ### 5.5 Ponto de apoio físico (ESP32)
 
 - Ao apertar um botão, o LED da cor correspondente acende e fica aceso até o próximo acionamento.
+- No botão de **denúncia**, o número de cliques escolhe a categoria: **1 clique = racismo**, **2 = machismo**, **3 = assédio** e **4 = discriminação**. Depois de 1,5 segundo sem novo clique, o LED amarelo pisca uma vez por clique, confirmando a categoria, e a denúncia é enviada.
 - A ocorrência é enviada na hora; se a internet falhar, o ponto tenta mais duas vezes.
 - Se não conseguir enviar, os **três LEDs piscam três vezes**, avisando quem está no ponto.
 - O ponto manda o sinal de vida sozinho, a cada 10 segundos.

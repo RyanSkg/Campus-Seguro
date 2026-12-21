@@ -171,6 +171,8 @@ Para desenvolver só o front-end com recarga automática, abra a pasta `frontend
     - API local: rode com `dotnet run --urls http://0.0.0.0:5080` e use `SERVIDOR = "http://IP_DO_COMPUTADOR:5080"` (ESP32 e computador na mesma rede, porta 5080 liberada no firewall).
 4. Envie para a placa. No Monitor Serial (115200) deve aparecer `TESTE: API OK, ponto reconhecido`, e o ponto fica **Online** no painel.
 
+No botão de **denúncia**, a quantidade de cliques escolhe a categoria: **1 clique = racismo, 2 = machismo, 3 = assédio, 4 = discriminação**. O ponto espera 1,5 segundo sem novo clique, pisca o LED amarelo uma vez por clique para confirmar e então envia.
+
 Se o envio falhar, os três LEDs piscam três vezes.
 
 ### Rodando como em produção
