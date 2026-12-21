@@ -338,10 +338,12 @@ Resultado do teste de fumaça em homologação:
 ```
 Disponibilidade
   ok     GET /health (API e banco no ar)                                    200
-  ok     GET / (tela de login do front-end)                                 200
-  ok     GET /painel.html (painel da equipe)                                200
-  ok     GET /ocorrencias.html (tela de ocorrências)                       200
-  ok     GET /pontos.html (tela de pontos de apoio)                         200
+  ok     GET / (página inicial)                                            200
+  ok     GET /login (tela de login)                                         200
+  ok     GET /painel (painel da equipe)                                     200
+  ok     GET /ocorrencias (tela de ocorrências)                            200
+  ok     GET /pontos (tela de pontos de apoio)                              200
+  ok     GET /painel.html (redireciona para o endereço limpo)              301
   ok     GET /swagger/v1/swagger.json (documentação)                      200
 Autenticação e autorização
   ok     GET /api/ocorrencias sem token                                     401
@@ -392,7 +394,7 @@ Atendimento das ocorrências
   ok     DELETE de ocorrência resolvida (Administrador)                    204
   ok     DELETE de novo (já excluída)                                     404
   ok     DELETE de ponto com ocorrências                                   409
-Resultado: 50 de 50 testes passaram.
+Resultado: 52 de 52 testes passaram.
 ```
 
 ## Deploy e CI/CD
