@@ -682,14 +682,6 @@ h1, h2, h3, .h3 {
     color: var(--cs-amarelo);
 }
 
-.inicio-rodape {
-    margin: 0;
-    padding: 2rem 0 3rem;
-    color: var(--cs-tinta-suave);
-    font-size: 0.88rem;
-    border-top: 1px solid var(--cs-linha);
-}
-
 @media (max-width: 991.98px) {
     .inicio-abertura {
         grid-template-columns: 1fr;
