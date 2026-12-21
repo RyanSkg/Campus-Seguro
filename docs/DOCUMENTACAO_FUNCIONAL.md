@@ -1,6 +1,6 @@
 # Documentação funcional — Campus Seguro
 
-Este documento descreve **o que o sistema faz** do ponto de vista de quem usa: objetivo, perfis de acesso, regras de negócio e funcionalidades. Os detalhes técnicos (tecnologias, instalação, endpoints e deploy) estão no [README](../README.md) e no [guia de implantação na Azure](DEPLOY_AZURE.md).
+Este documento descreve **o que o sistema faz** do ponto de vista de quem usa: objetivo, perfis de acesso, regras de negócio e funcionalidades. Os detalhes técnicos (tecnologias, instalação, endpoints e deploy) estão no [README](../README.md) e no [guia de implantação](DEPLOY.md).
 
 ## 1. Objetivo do sistema
 

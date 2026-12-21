@@ -4,7 +4,7 @@
 
 Rede de **pontos de apoio físicos** espalhados pelo campus. Cada ponto é um **ESP32** com três botões: **orientação** (verde), **denúncia simulada** (amarelo) e **emergência simulada** (vermelho). Quando alguém aperta um botão, o ponto envia a ocorrência para uma **API REST em ASP.NET Core (.NET 10)**, que grava tudo em **SQL Server**. A equipe acompanha e atende as ocorrências em um **painel web em Bootstrap**, com login **JWT** e perfis de acesso.
 
-A aplicação é implantada na **Microsoft Azure** (App Service + Azure SQL Database), com build, testes e deploy automatizados pelo **GitHub Actions**.
+A aplicação é implantada na nuvem na **MonsterASP.NET** (site ASP.NET Core + banco SQL Server), com build, testes e deploy automatizados pelo **GitHub Actions**.
 
 > Protótipo acadêmico com **dados fictícios**. O sistema não guarda nomes, documentos ou relatos que identifiquem pessoas e **não substitui** os canais oficiais da instituição nem os serviços de emergência.
 
@@ -12,7 +12,7 @@ A aplicação é implantada na **Microsoft Azure** (App Service + Azure SQL Data
 |---|---|
 | **README** (este arquivo) | Documentação técnica: tecnologias, arquitetura, ambientes, execução e endpoints |
 | [Documentação funcional](docs/DOCUMENTACAO_FUNCIONAL.md) | Objetivo, perfis, regras de negócio e funcionalidades |
-| [Guia de implantação na Azure](docs/DEPLOY_AZURE.md) | Passo a passo do banco na nuvem, das variáveis de ambiente e do deploy |
+| [Guia de implantação](docs/DEPLOY.md) | Passo a passo do banco na nuvem, das variáveis de ambiente e do deploy |
 | [Coleção do Postman](docs/postman/CampusSeguro.postman_collection.json) | Testes de todos os endpoints, local ou em produção |
 | [Script do banco](banco/script-banco.sql) | Criação das tabelas (gerado das migrations) |
 | [Firmware do ponto](esp32/campus_seguro_ponto/campus_seguro_ponto.ino) | Código do ESP32 (Arduino IDE) |
@@ -21,11 +21,11 @@ A aplicação é implantada na **Microsoft Azure** (App Service + Azure SQL Data
 
 | O quê | Endereço |
 |---|---|
-| Painel web | https://SEU-APP.azurewebsites.net |
-| Swagger | https://SEU-APP.azurewebsites.net/swagger |
-| Saúde da API e do banco | https://SEU-APP.azurewebsites.net/health |
+| Painel web | https://SEU-SITE.runasp.net |
+| Swagger | https://SEU-SITE.runasp.net/swagger |
+| Saúde da API e do banco | https://SEU-SITE.runasp.net/health |
 
-> Troque `SEU-APP` pelo nome do App Service criado na Azure (veja o [guia de implantação](docs/DEPLOY_AZURE.md)).
+> Troque `SEU-SITE` pelo endereço do site criado na hospedagem (veja o [guia de implantação](docs/DEPLOY.md)).
 
 Usuários de demonstração:
 
@@ -43,13 +43,13 @@ Pontos de demonstração: `PONTO-01` (Bloco A) e `PONTO-02` (Biblioteca).
 | Linguagem | C# 14 |
 | API | ASP.NET Core Web API (.NET 10) |
 | Acesso a dados | Entity Framework Core 10 + Migrations |
-| Banco de dados | SQL Server (LocalDB no desenvolvimento, Azure SQL Database em produção) |
+| Banco de dados | SQL Server (LocalDB no desenvolvimento, SQL Server 2025 da hospedagem em produção) |
 | Segurança | JWT Bearer (HMAC SHA-256), autorização por perfil, senhas com `PasswordHasher`, chave própria por ponto (`X-Chave-Dispositivo`) |
 | Documentação | Swagger (Swashbuckle) com os comentários XML dos controllers |
 | Painel web | HTML, CSS, JavaScript (`fetch`) e Bootstrap 5.3 |
 | Hardware | ESP32 (Arduino IDE), 3 botões e 3 LEDs, HTTPS com `WiFiClientSecure` |
-| Monitoramento | Health check (`/health`) com teste de conexão ao banco, sinal de vida dos pontos, logs do App Service |
-| Nuvem | Azure App Service (Linux, plano F1) + Azure SQL Database (oferta gratuita) |
+| Monitoramento | Health check (`/health`) com teste de conexão ao banco, sinal de vida dos pontos, gráficos e logs do painel da hospedagem |
+| Nuvem | MonsterASP.NET, plano gratuito (site ASP.NET Core em IIS + banco MSSQL), publicação por Web Deploy |
 | CI/CD | GitHub Actions |
 | Testes | Swagger, Postman e teste de fumaça automatizado (`testes/teste-de-fumaca.sh`) |
 | Versionamento | Git e GitHub |
@@ -73,8 +73,8 @@ Campus-Seguro/
 ├── frontend/                painel web (login, painel, ocorrências e pontos de apoio)
 ├── esp32/                   firmware do ponto de apoio
 ├── banco/                   script SQL do banco
-├── testes/                  teste de fumaça (roda local, no pipeline e contra a Azure)
-├── docs/                    documentação funcional, guia da Azure e coleção do Postman
+├── testes/                  teste de fumaça (roda local, no pipeline e contra o site publicado)
+├── docs/                    documentação funcional, guia de implantação e coleção do Postman
 └── .github/workflows/       pipeline de CI/CD
 ```
 
@@ -89,7 +89,7 @@ Ponto de apoio (ESP32)                         Painel web / Swagger / Postman
         └──────────────────────┬────────────────────────┘
                                ▼
    Controller  ──►  Service  ──►  Repository  ──►  AppDbContext  ──►  SQL Server
-   (HTTP)          (regras)       (consultas)      (EF Core)          (Azure SQL)
+   (HTTP)          (regras)       (consultas)      (EF Core)          (SQL Server)
 ```
 
 Cada camada só conhece a **interface** da camada de baixo (`IOcorrenciaService`, `IOcorrenciaRepository`...); as implementações são entregues pela injeção de dependência no `Program.cs` (`AddScoped`).
@@ -103,7 +103,7 @@ GitHub (push na main)
 GitHub Actions ── build ── script do banco ── API em homologação + SQL Server ── teste de fumaça
    │
    ▼ (se tudo passou)
-Azure App Service (Linux, .NET 10)  ──── conexão criptografada ────►  Azure SQL Database
+MonsterASP.NET: site (IIS, .NET 10)  ──── rede interna do datacenter ────►  banco SQL Server 2025
    │  entrega a API, o Swagger e o painel web no mesmo endereço
    ▼
 Equipe no navegador ou no celular  +  pontos ESP32 pela internet (HTTPS)
@@ -116,8 +116,8 @@ Em produção, a própria API entrega as páginas da pasta `frontend` (um deploy
 | | Desenvolvimento | Homologação | Produção |
 |---|---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Development` | `Staging` | `Production` |
-| Onde roda | Visual Studio / `dotnet run` | GitHub Actions (a cada push) | Azure App Service |
-| Banco | SQL Server LocalDB | SQL Server 2022 em container | Azure SQL Database |
+| Onde roda | Visual Studio / `dotnet run` | GitHub Actions (a cada push) | MonsterASP.NET |
+| Banco | SQL Server LocalDB | SQL Server 2022 em container | SQL Server 2025 (MonsterASP.NET) |
 | Configuração | `appsettings.Development.json` | `appsettings.Staging.json` + variáveis de ambiente | `appsettings.Production.json` + variáveis de ambiente |
 | Swagger | ligado | ligado | ligado (para a validação online) |
 | Logs | Information | Information | Warning |
@@ -130,8 +130,8 @@ A string de conexão e a chave do JWT **não ficam no código** em homologação
 | Variável | Obrigatória em | Exemplo / descrição |
 |---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | todos | `Production` |
-| `ConnectionStrings__ConexaoPadrao` | homologação e produção | `Server=tcp:SEU-SERVIDOR.database.windows.net,1433;Initial Catalog=CampusSeguroDb;User ID=...;Password=...;Encrypt=True;` (na Azure, cadastrada em *Connection strings* com o nome `ConexaoPadrao`) |
-| `Jwt__Chave` | homologação e produção | texto aleatório com **pelo menos 32 caracteres** |
+| `ConnectionStrings__ConexaoPadrao` | homologação e produção | `Server=dbXXXXX.databaseasp.net; Database=dbXXXXX; User Id=dbXXXXX; Password=...; Encrypt=False; MultipleActiveResultSets=True;` (em produção vem do segredo `CONEXAO_BANCO` do GitHub) |
+| `Jwt__Chave` | homologação e produção | texto aleatório com **pelo menos 32 caracteres** (em produção vem do segredo `JWT_CHAVE` do GitHub) |
 | `Jwt__ExpiracaoEmHoras` | opcional | `2` (padrão) |
 | `Swagger__Habilitado` | opcional | `true` (padrão) ou `false` para esconder o Swagger |
 
@@ -167,7 +167,7 @@ Para desenvolver só o front-end com recarga automática, abra a pasta `frontend
 1. Monte o circuito: botões nos GPIO 17 (orientação), 19 (denúncia) e 18 (emergência), com o outro lado no GND; LEDs nos GPIO 5 (verde), 21 (amarelo) e 22 (vermelho), cada um com resistor de 220 ohms.
 2. No painel, entre como Administrador, abra **Pontos de apoio**, edite (ou cadastre) o ponto e copie a **chave do dispositivo**.
 3. Abra `esp32/campus_seguro_ponto/campus_seguro_ponto.ino` e preencha `WIFI_SSID`, `WIFI_PASS`, `SERVIDOR`, `PONTO_ID` e `CHAVE_DISPOSITIVO`.
-    - API na Azure: `SERVIDOR = "https://SEU-APP.azurewebsites.net"`.
+    - API publicada: `SERVIDOR = "https://SEU-SITE.runasp.net"`.
     - API local: rode com `dotnet run --urls http://0.0.0.0:5080` e use `SERVIDOR = "http://IP_DO_COMPUTADOR:5080"` (ESP32 e computador na mesma rede, porta 5080 liberada no firewall).
 4. Envie para a placa. No Monitor Serial (115200) deve aparecer `TESTE: API OK, ponto reconhecido`, e o ponto fica **Online** no painel.
 
@@ -204,7 +204,7 @@ As datas são gravadas em UTC; o painel mostra no horário de quem está usando.
 
 **Migration:** `CriacaoInicial`, que cria as três tabelas, os índices e os relacionamentos.
 
-O arquivo [`banco/script-banco.sql`](banco/script-banco.sql) tem o SQL da migration em versão idempotente (pode rodar mais de uma vez). Ele é gerado pelo pipeline com `dotnet ef migrations script --idempotent` e serve para criar o banco na mão, por exemplo no editor de consultas da Azure. Na prática a API aplica as migrations sozinha ao subir.
+O arquivo [`banco/script-banco.sql`](banco/script-banco.sql) tem o SQL da migration em versão idempotente (pode rodar mais de uma vez). Ele é gerado pelo pipeline com `dotnet ef migrations script --idempotent` e serve para criar o banco na mão, por exemplo no **Run T-SQL** do painel da hospedagem. Na prática a API aplica as migrations sozinha ao subir.
 
 ## Endpoints da API
 
@@ -315,8 +315,8 @@ Validações customizadas (pasta `Validations`): `[TipoDeOcorrencia]`, `[Categor
 - Token **JWT** assinado com HMAC SHA-256, válido por 2 horas, com Id, nome, e-mail e **perfil**.
 - `[Authorize]` exige login em todas as rotas do painel; `[Authorize(Roles = "Administrador")]` protege o cadastro de pontos e a exclusão de ocorrências.
 - O ESP32 não usa login: cada ponto tem uma **chave aleatória de 32 caracteres** (gerada com `RandomNumberGenerator`), enviada no cabeçalho `X-Chave-Dispositivo`. A chave só aparece para o Administrador e pode ser trocada a qualquer momento.
-- Em produção, a chave do JWT e a senha do banco ficam em variáveis de ambiente do App Service, fora do código e do GitHub.
-- Conexão com o Azure SQL criptografada (`Encrypt=True`) e site só em HTTPS (*HTTPS Only* no App Service).
+- Em produção, a chave do JWT e a senha do banco ficam nos segredos do GitHub e só são gravadas no `web.config` do servidor, como variáveis de ambiente: nunca entram no código nem no repositório.
+- Site em HTTPS (certificado Let's Encrypt) e banco acessível só pela rede interna do datacenter, sem acesso pela internet.
 - Nenhum dado pessoal é coletado: os pontos enviam só o tipo e a categoria, e a observação do atendimento orienta a não registrar nomes ou documentos.
 
 ## Testes
@@ -325,7 +325,7 @@ Validações customizadas (pasta `Validations`): `[TipoDeOcorrencia]`, `[Categor
 |---|---|---|
 | Teste de fumaça | `bash testes/teste-de-fumaca.sh [endereço] [leitura]` | health, páginas, Swagger, login, 401/403, CRUD de pontos, envio pelo ESP32, fluxo de atendimento, regras de negócio, 400/404/409 |
 | Pipeline (homologação) | automático a cada push | build + API com SQL Server real + teste de fumaça completo |
-| Pós-deploy (produção) | automático após o deploy | `/health` + teste de fumaça só de leitura na Azure |
+| Pós-deploy (produção) | automático após o deploy | `/health` + teste de fumaça só de leitura no site publicado |
 | Postman | importe `docs/postman/CampusSeguro.postman_collection.json` e ajuste `baseUrl` | todos os endpoints, com testes de status e token e chave guardados automaticamente |
 | Swagger | `/swagger` → **Authorize** com `admin@campusseguro.com` / `Admin123` | teste manual de cada endpoint (o campo `X-Chave-Dispositivo` aparece nas rotas do ESP32) |
 | Hardware | ESP32 ligado ao painel | botões, LEDs, sinal de vida e ponto online/offline |
@@ -399,16 +399,16 @@ O arquivo [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) faz, a ca
 1. **Build** em modo Release.
 2. **Script do banco** gerado das migrations.
 3. **Homologação:** publica a API, sobe com `ASPNETCORE_ENVIRONMENT=Staging` ligada a um SQL Server 2022 em container e roda o teste de fumaça completo.
-4. **Produção** (só na branch `main`): publica no Azure App Service e confere `/health` e os endpoints de leitura no endereço público.
+4. **Produção** (só na branch `main`): grava as variáveis de ambiente no `web.config`, publica na MonsterASP.NET com o Web Deploy e confere `/health` e os endpoints de leitura no endereço público.
 
-O passo a passo da criação do banco, do App Service, das variáveis de ambiente e dos segredos do GitHub está em [docs/DEPLOY_AZURE.md](docs/DEPLOY_AZURE.md).
+O passo a passo da criação do banco, do site, das variáveis de ambiente e dos segredos do GitHub está em [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Monitoramento
 
 - **`/health`**: responde `Healthy` quando a API está no ar e consegue consultar o banco; `Unhealthy` (503) quando o banco não responde.
 - **Sinal de vida dos pontos**: cada ESP32 avisa a cada 10 segundos; sem sinal por 30 segundos, o ponto aparece como **Offline** no painel.
-- **Log stream do App Service**: mostra os logs em tempo real, incluindo os erros inesperados registrados pelo `TratamentoDeErrosMiddleware`.
-- **Reconexão automática**: o EF Core tenta de novo até 5 vezes quando a conexão com o Azure SQL falha por um problema passageiro (por exemplo, o banco gratuito acordando).
+- **Painel da hospedagem**: gráficos de CPU, memória e tráfego do site e logs do ASP.NET Core, incluindo os erros inesperados registrados pelo `TratamentoDeErrosMiddleware`.
+- **Reconexão automática**: o EF Core tenta de novo até 5 vezes quando a conexão com o banco falha por um problema passageiro.
 
 ## Autor
 
@@ -428,9 +428,11 @@ MICROSOFT. **Entity Framework Core: Migrations**. Disponível em: https://learn.
 
 MICROSOFT. **Resiliência de conexão no EF Core**. Disponível em: https://learn.microsoft.com/pt-br/ef/core/miscellaneous/connection-resiliency. Acesso em: 11 dez. 2026.
 
-MICROSOFT. **Implantar no Serviço de Aplicativo do Azure usando o GitHub Actions**. Disponível em: https://learn.microsoft.com/pt-br/azure/app-service/deploy-github-actions. Acesso em: 11 dez. 2026.
+MONSTERASP.NET. **Free ASP.NET & .NET Core web hosting**. Disponível em: https://www.monsterasp.net/ASP.NET-Freehosting/. Acesso em: 20 dez. 2026.
 
-MICROSOFT. **Oferta gratuita do Banco de Dados SQL do Azure**. Disponível em: https://learn.microsoft.com/pt-br/azure/azure-sql/database/free-offer. Acesso em: 11 dez. 2026.
+MONSTERASP.NET. **Deploy from the command line (Web Deploy)**. Disponível em: https://help.monsterasp.net/books/deploy/page/how-to-deploy-website-content-from-command-line. Acesso em: 20 dez. 2026.
+
+MICROSOFT. **Hospedar o ASP.NET Core no Windows com o IIS**. Disponível em: https://learn.microsoft.com/pt-br/aspnet/core/host-and-deploy/iis/. Acesso em: 20 dez. 2026.
 
 MICROSOFT. **Autenticação de portador JWT no ASP.NET Core**. Disponível em: https://learn.microsoft.com/pt-br/aspnet/core/security/authentication/configure-jwt-bearer-authentication. Acesso em: 11 dez. 2026.
 

@@ -6,8 +6,8 @@
 #
 # Uso:
 #   ./testes/teste-de-fumaca.sh                                          (API local em http://localhost:5080)
-#   ./testes/teste-de-fumaca.sh https://meu-app.azurewebsites.net        (API publicada)
-#   ./testes/teste-de-fumaca.sh https://meu-app.azurewebsites.net leitura (só testes que não alteram dados)
+#   ./testes/teste-de-fumaca.sh https://SEU-SITE.runasp.net        (API publicada)
+#   ./testes/teste-de-fumaca.sh https://SEU-SITE.runasp.net leitura (só testes que não alteram dados)
 #
 # Precisa de curl e jq. Termina com código 0 se tudo passou e 1 se algum teste falhou.
 

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Campus Seguro - API",
-    "description": "Testes da API do Campus Seguro. Troque a variável baseUrl para http://localhost:5080 (local) ou para o endereço da Azure. Rode as pastas na ordem: o login guarda o token e a listagem de pontos guarda a chave do dispositivo.",
+    "description": "Testes da API do Campus Seguro. Troque a variável baseUrl para http://localhost:5080 (local) ou para o endereço publicado (https://SEU-SITE.runasp.net). Rode as pastas na ordem: o login guarda o token e a listagem de pontos guarda a chave do dispositivo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

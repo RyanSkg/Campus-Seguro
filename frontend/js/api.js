@@ -1,7 +1,7 @@
 // Arquivo com as funções usadas por todas as páginas: chamadas à API, sessão do usuário e mensagens na tela.
 
 // Endereço do back-end.
-// - Publicado (Azure) ou aberto pela própria API: as páginas e a API estão no mesmo endereço,
+// - Publicado (MonsterASP.NET) ou aberto pela própria API: as páginas e a API estão no mesmo endereço,
 //   então basta usar a origem da página (location.origin).
 // - Live Server (porta 5500) ou arquivo aberto direto: a API roda separada em http://localhost:5080.
 //   Troque aqui se a API local rodar em outra porta.

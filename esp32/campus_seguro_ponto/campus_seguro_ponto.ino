@@ -1,6 +1,6 @@
 // Campus Seguro - ponto de apoio ESP32 (protótipo acadêmico, dados fictícios)
 // 3 botões (orientação, denúncia simulada, emergência simulada) + 3 LEDs.
-// Envia as ocorrências para a API do Campus Seguro (Azure ou local) e um sinal de vida a cada 10 segundos.
+// Envia as ocorrências para a API do Campus Seguro (publicada ou local) e um sinal de vida a cada 10 segundos.
 // O ponto se identifica pela chave gerada no cadastro (tela "Pontos de apoio"), enviada no cabeçalho X-Chave-Dispositivo.
 // A rede roda em uma tarefa separada, para não travar a leitura dos botões.
 #include <WiFi.h>
@@ -13,9 +13,9 @@ const char* WIFI_PASS = "SENHA_DA_REDE";
 const bool  NO_WOKWI  = false;            // true = simulador Wokwi | false = ESP32 físico
 
 // Endereço da API, sem barra no final:
-//  - publicada: "https://campus-seguro-SEUNOME.azurewebsites.net"
+//  - publicada: "https://SEU-SITE.runasp.net"
 //  - local:     "http://IP_DO_COMPUTADOR:5080" (rode a API com: dotnet run --urls http://0.0.0.0:5080)
-const char* SERVIDOR = "https://campus-seguro-SEUNOME.azurewebsites.net";
+const char* SERVIDOR = "https://SEU-SITE.runasp.net";
 
 // Código e chave do ponto (copie da tela "Pontos de apoio", logado como Administrador)
 const char* PONTO_ID          = "PONTO-01";
@@ -88,14 +88,14 @@ int enviar(const char* rota, const String& corpo) {
   String url = String(SERVIDOR) + rota;
   bool https = url.startsWith("https://");
 
-  // HTTPS (Azure): conexão criptografada sem conferir o certificado, suficiente para o protótipo.
+  // HTTPS (site publicado): conexão criptografada sem conferir o certificado, suficiente para o protótipo.
   WiFiClientSecure clienteSeguro;
   clienteSeguro.setInsecure();
   WiFiClient clienteSimples;
 
   HTTPClient http;
   http.setConnectTimeout(8000);
-  http.setTimeout(15000);   // o plano gratuito da Azure pode levar alguns segundos para acordar
+  http.setTimeout(15000);   // o plano gratuito da hospedagem pode levar alguns segundos para acordar
   bool iniciou = https ? http.begin(clienteSeguro, url) : http.begin(clienteSimples, url);
   if (!iniciou) { Serial.println("URL invalida"); return -1; }
 

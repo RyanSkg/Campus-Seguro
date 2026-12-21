@@ -77,15 +77,15 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Lê a string de conexão. Em desenvolvimento ela vem do appsettings.Development.json;
 // em homologação e produção vem da variável de ambiente ConnectionStrings__ConexaoPadrao
-// (na Azure, da seção "Connection strings" do App Service), para a senha do banco não ficar no código.
+// (no servidor, gravada no web.config pelo pipeline a partir dos segredos do GitHub), para a senha do banco não ficar no código.
 string conexao = builder.Configuration.GetConnectionString("ConexaoPadrao")
     ?? throw new InvalidOperationException($"A string de conexão \"ConexaoPadrao\" não foi configurada para o ambiente {builder.Environment.EnvironmentName}. Defina a variável de ambiente ConnectionStrings__ConexaoPadrao.");
 
 // Registra o contexto do EF Core usando o SQL Server.
 builder.Services.AddDbContext<AppDbContext>(opcoes => opcoes.UseSqlServer(conexao, sqlServer =>
 {
-    // Tenta de novo quando a conexão falha por um problema passageiro. Na Azure isso acontece,
-    // por exemplo, quando o banco gratuito está "dormindo" e leva alguns segundos para acordar.
+    // Tenta de novo quando a conexão falha por um problema passageiro, por exemplo
+    // quando o banco na nuvem demora alguns segundos para responder.
     sqlServer.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null);
 }));
 
@@ -398,7 +398,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 // Publica o health check em /health (sem login), devolvendo um JSON com o estado da API e do banco.
-// Usado no monitoramento da Azure e para conferir rapidamente se o deploy funcionou.
+// Usado no monitoramento da hospedagem e para conferir rapidamente se o deploy funcionou.
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     // Monta a resposta em JSON.

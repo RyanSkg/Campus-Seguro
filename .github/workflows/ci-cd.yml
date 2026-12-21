@@ -5,8 +5,8 @@
 #   2. gera o script SQL do banco a partir das migrations;
 #   3. sobe a API publicada em ambiente de homologação (Staging) com um SQL Server de verdade
 #      e roda o teste de fumaça (testes/teste-de-fumaca.sh).
-# A cada push na branch main (e com a Azure configurada):
-#   4. publica na Azure (App Service) e confere o /health e os endpoints de leitura em produção.
+# A cada push na branch main (e com a hospedagem configurada, veja docs/DEPLOY.md):
+#   4. publica na MonsterASP.NET com o Web Deploy e confere o /health e os endpoints de leitura em produção.
 name: CI/CD
 
 on:
@@ -93,37 +93,82 @@ jobs:
           name: api-publicada
           path: publicacao
 
-  deploy-azure:
-    name: Deploy na Azure (produção)
+  deploy-producao:
+    name: Deploy na MonsterASP.NET (produção)
     needs: build-e-testes
-    runs-on: ubuntu-latest
-    # Só roda em push na main e depois que a variável AZURE_WEBAPP_NAME for criada no GitHub
-    # (Settings > Secrets and variables > Actions > Variables). Veja docs/DEPLOY_AZURE.md.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AZURE_WEBAPP_NAME != ''
+    runs-on: windows-latest
+    # Só roda em push na main e depois que a variável MONSTERASP_SITE for criada no GitHub
+    # (Settings > Secrets and variables > Actions > Variables). Veja docs/DEPLOY.md.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.MONSTERASP_SITE != ''
     environment:
       name: producao
-      url: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+      url: ${{ vars.URL_PRODUCAO }}
 
     steps:
-      - name: Baixar o código
-        uses: actions/checkout@v4
-
       - name: Baixar o pacote publicado
         uses: actions/download-artifact@v4
         with:
           name: api-publicada
           path: publicacao
 
-      - name: Publicar no Azure App Service
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: publicacao
+      # A string de conexão e a chave do JWT ficam nos segredos do GitHub e entram só no web.config
+      # do servidor, como variáveis de ambiente do processo da API. Elas nunca vão para o repositório.
+      - name: Configurar as variáveis de ambiente de produção
+        shell: pwsh
+        env:
+          CONEXAO_BANCO: ${{ secrets.CONEXAO_BANCO }}
+          JWT_CHAVE: ${{ secrets.JWT_CHAVE }}
+        run: |
+          if (-not $env:CONEXAO_BANCO -or -not $env:JWT_CHAVE) { throw "Cadastre os segredos CONEXAO_BANCO e JWT_CHAVE no GitHub." }
+          $caminho = "publicacao/web.config"
+          [xml]$config = Get-Content $caminho
+          $aspNetCore = $config.SelectSingleNode("//aspNetCore")
+          $variaveis = $config.CreateElement("environmentVariables")
+          $valores = [ordered]@{
+            "ASPNETCORE_ENVIRONMENT" = "Production"
+            "ConnectionStrings__ConexaoPadrao" = $env:CONEXAO_BANCO
+            "Jwt__Chave" = $env:JWT_CHAVE
+          }
+          foreach ($nome in $valores.Keys) {
+            $variavel = $config.CreateElement("environmentVariable")
+            $variavel.SetAttribute("name", $nome)
+            $variavel.SetAttribute("value", $valores[$nome])
+            [void]$variaveis.AppendChild($variavel)
+          }
+          [void]$aspNetCore.AppendChild($variaveis)
+          $config.Save((Resolve-Path $caminho))
+          Write-Host "web.config pronto com as variáveis: $($valores.Keys -join ', ')"
+
+      - name: Publicar com o Web Deploy
+        shell: pwsh
+        env:
+          SITE: ${{ vars.MONSTERASP_SITE }}
+          SERVIDOR: ${{ vars.MONSTERASP_SERVIDOR }}
+          SENHA: ${{ secrets.MONSTERASP_SENHA }}
+        run: |
+          $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          if (-not (Test-Path $msdeploy)) {
+            choco install webdeploy -y --no-progress | Out-Null
+          }
+          $origem = (Resolve-Path publicacao).Path
+          $url = "https://$($env:SERVIDOR):8172/msdeploy.axd?site=$($env:SITE)"
+          & $msdeploy -verb:sync `
+            "-source:contentPath=$origem" `
+            "-dest:contentPath=$($env:SITE),computerName=$url,userName=$($env:SITE),password=$($env:SENHA),authType=Basic" `
+            -allowUntrusted -enableRule:AppOffline -retryAttempts:3
+          if ($LASTEXITCODE -ne 0) { throw "O Web Deploy falhou (código $LASTEXITCODE)." }
+
+  validar-producao:
+    name: Validação online (produção)
+    needs: deploy-producao
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
 
       - name: Conferir a aplicação em produção
         run: |
-          URL="https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net"
+          URL="${{ vars.URL_PRODUCAO }}"
           for tentativa in $(seq 1 20); do
             if curl -s "$URL/health" | grep -q Healthy; then break; fi
             echo "Aguardando a aplicação acordar ($tentativa)..."; sleep 15
